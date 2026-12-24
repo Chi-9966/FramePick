@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FramePick — SOLA / Citrus launch</title>
+  <meta name="description" content="A local-first take comparison desk for creative teams. Compare clips, score what matters, pick a winner, and reuse the recipe.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 3.1l2.6 5.3 5.84.85-4.22 4.11.99 5.8L12 16.35l-5.2 2.8 1-5.8-4.22-4.11 5.84-.84L12 3.1z"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M8.2 5.1v13.8L19.2 12 8.2 5.1z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <path d="M8 5.2h3v13.6H8V5.2zm5 0h3v13.6h-3V5.2z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 4.5v15M4.5 12h15"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3.8v11.2M7.7 10.8L12 15l4.3-4.2M4.5 16.8v2.1a1.7 1.7 0 001.7 1.7h11.6a1.7 1.7 0 001.7-1.7v-2.1"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 16.2V4.8M7.8 9.1L12 4.9l4.2 4.2M4.5 16.8v2.1a1.7 1.7 0 001.7 1.7h11.6a1.7 1.7 0 001.7-1.7v-2.1"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M4.5 12.3l4.9 5.1L19.8 6.9"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24">
+      <path d="M4.8 9.2A7.5 7.5 0 1112 19.5M4.8 9.2V4.6M4.8 9.2h4.6"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8.2" y="8.2" width="11.3" height="11.3" rx="2.4"/>
+      <path d="M15.8 8.2V6.6a2.1 2.1 0 00-2.1-2.1H6.6a2.1 2.1 0 00-2.1 2.1v7.1a2.1 2.1 0 002.1 2.1h1.6"/>
+    </symbol>
+    <symbol id="i-link-external" viewBox="0 0 24 24">
+      <path d="M13.2 5H19v5.8M19 5l-7.6 7.6M18.2 13.3v4.5a1.8 1.8 0 01-1.8 1.8H6a1.8 1.8 0 01-1.8-1.8V7.4A1.8 1.8 0 016 5.6h4.5"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4.2 7.4h5.1M13.2 7.4h6.6M4.2 16.6h2.3M10.4 16.6h9.4"/>
+      <circle cx="11.2" cy="7.4" r="2.1"/>
+      <circle cx="8.6" cy="16.6" r="2.1"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3.6" y="4.5" width="16.8" height="15" rx="2.4"/>
+      <circle cx="9" cy="9.4" r="1.35"/>
+      <path d="M4.6 16.7l4.4-4.1 3.1 2.9 3-2.7 4.4 4.2"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7.8"/>
+      <path d="M12 7.4V12l3.1 2.1"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.2"/>
+      <path d="M12 10.7v5.1M12 7.8h.01"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.2"/>
+      <path d="M12 7.7v4.9M12 16.1h.01"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 7.5v4.7h-4.7M4 16.5v-4.7h4.7M5.6 9.4A7.3 7.3 0 0118.4 9M18.4 14.6A7.3 7.3 0 015.6 15"/>
+    </symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24">
+      <rect x="3.7" y="5" width="16.6" height="14" rx="2.2"/>
+      <path d="M7.3 8.2h.01M16.7 15.8h.01M7.3 8.2l4 4.2 2.2-2.1 3.2 3.1"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 3.8l1.55 5.2 5.15 1.45-5.15 1.55L12 17.2l-1.55-5.2-5.15-1.55 5.15-1.45L12 3.8zM18.7 16.4l.55 1.85 1.85.55-1.85.6-.55 1.85-1.85-.55.6-.6z"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main-content">Skip to comparison</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="FramePick">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#6546ee"/>
+          <rect x="7.4" y="7" width="9.4" height="12.2" rx="2.1" fill="none" stroke="#fff" stroke-opacity=".46" stroke-width="1.5"/>
+          <rect x="11.7" y="10" width="10.4" height="13.6" rx="2.3" fill="#6546ee" stroke="#fff" stroke-width="1.7"/>
+          <path d="M15.6 15.1v3.8l3.2-1.9-3.2-1.9z" fill="#fff"/>
+        </svg>
+        <span class="wordmark">FramePick</span>
+      </div>
+
+      <span class="topbar-separator" aria-hidden="true"></span>
+
+      <div class="project-field">
+        <label class="sr-only" for="projectName">Project name</label>
+        <div class="project-input-wrap">
+          <input id="projectName" class="project-input" type="text" value="SOLA / Citrus launch" maxlength="48" autocomplete="off" spellcheck="false" aria-label="Editable project name">
+          <span class="project-pencil" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-sliders"></use></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <a class="study-link" href="study.html">Shot study ↗</a><span class="local-status" title="Review data stays in this browser">
+          <span class="local-dot" aria-hidden="true"></span>
+          <span class="local-status-text">Local workspace</span>
+        </span>
+        <button class="btn btn-secondary btn-sm" id="exportReviewBtn" type="button" aria-label="Export review as JSON">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+          <span class="export-label">Export review</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="page">
+      <div class="page-heading">
+        <div class="heading-group">
+          <h1>Compare takes</h1>
+          <span class="count-pill" id="takeCount">2 takes</span>
+        </div>
+        <div class="heading-actions">
+          <button class="btn btn-secondary" id="importClipsBtn" type="button" aria-haspopup="dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"></use></svg>
+            Import clips
+          </button>
+          <button class="btn btn-primary" id="newTakeBtn" type="button" aria-haspopup="dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg>
+            New take
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="primary-column">
+          <section class="take-grid" aria-label="Take comparison">
+            <article class="take-card is-active" id="takeCardA" data-take="A">
+              <header class="take-head">
+                <span class="take-badge" id="takeBadgeA" aria-hidden="true">A</span>
+                <h2 class="take-name" id="takeNameA">Push in</h2>
+                <button class="star-button" id="starA" type="button" aria-label="Mark take A as pick" aria-pressed="false" data-tip="Mark as pick">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>
+                </button>
+              </header>
+
+              <button class="media-button" id="mediaA" type="button" aria-label="Take A, Push in. Play both takes.">
+                <video class="take-video" id="videoA" preload="metadata" muted playsinline aria-label="Take A sample footage">
+                  <source src="assets/push.mp4" type="video/mp4">
+                </video>
+                <img class="media-poster" id="posterA" src="assets/push.jpg" alt="" width="960" height="600" decoding="async">
+                <div class="media-fallback" id="fallbackA" aria-hidden="true">
+                  <div class="fallback-can">
+                    <span class="fallback-can-top"></span>
+                    <span class="fallback-can-label">SOLA</span>
+                  </div>
+                  <span class="fallback-caption">Citrus set</span>
+                </div>
+                <div class="media-scrim" aria-hidden="true"></div>
+                <span class="review-chip" id="reviewChipA" aria-hidden="true">Reviewing</span>
+                <span class="duration-badge" id="durationBadgeA" aria-hidden="true">0:05</span>
+                <span class="media-hint" id="mediaHintA" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-play" id="mediaHintIconA"></use></svg>
+                  <span id="mediaHintTextA">Play both</span>
+                </span>
+              </button>
+
+              <div class="media-foot" aria-label="Take A footage details">
+                <div class="fact-line">
+                  <span class="fact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-frame"></use></svg><span id="factResA">960 × 600</span></span>
+                  <span class="fact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"></use></svg><span id="factDurA">5.0 s</span></span>
+                </div>
+                <span class="fact fact-meta" id="factMetaA">Local demo</span>
+              </div>
+            </article>
+
+            <article class="take-card" id="takeCardB" data-take="B">
+              <header class="take-head">
+                <span class="take-badge" id="takeBadgeB" aria-hidden="true">B</span>
+                <h2 class="take-name" id="takeNameB">Orbit right</h2>
+                <button class="star-button" id="starB" type="button" aria-label="Mark take B as pick" aria-pressed="false" data-tip="Mark as pick">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>
+                </button>
+              </header>
+
+              <button class="media-button" id="mediaB" type="button" aria-label="Take B, Orbit right. Play both takes.">
+                <video class="take-video" id="videoB" preload="metadata" muted playsinline aria-label="Take B sample footage">
+                  <source src="assets/orbit.mp4" type="video/mp4">
+                </video>
+                <img class="media-poster" id="posterB" src="assets/orbit.jpg" alt="" width="960" height="600" decoding="async">
+                <div class="media-fallback" id="fallbackB" aria-hidden="true">
+                  <div class="fallback-can">
+                    <span class="fallback-can-top"></span>
+                    <span class="fallback-can-label">SOLA</span>
+                  </div>
+                  <span class="fallback-caption">Citrus set</span>
+                </div>
+                <div class="media-scrim" aria-hidden="true"></div>
+                <span class="review-chip" id="reviewChipB" aria-hidden="true" hidden>Reviewing</span>
+                <span class="duration-badge" id="durationBadgeB" aria-hidden="true">0:05</span>
+                <span class="media-hint" id="mediaHintB" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-play" id="mediaHintIconB"></use></svg>
+                  <span id="mediaHintTextB">Play both</span>
+                </span>
+              </button>
+
+              <div class="media-foot" aria-label="Take B footage details">
+                <div class="fact-line">
+                  <span class="fact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-frame"></use></svg><span id="factResB">960 × 600</span></span>
+                  <span class="fact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"></use></svg><span id="factDurB">5.0 s</span></span>
+                </div>
+                <span class="fact fact-meta" id="factMetaB">Local demo</span>
+              </div>
+            </article>
+          </section>
+
+          <section class="transport" aria-label="Shared playback controls">
+            <div class="transport-main">
+              <button class="play-button" id="playToggle" type="button" aria-label="Play both takes" data-tip="Play both">
+                <svg class="icon icon-solid" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play" id="playToggleIcon"></use></svg>
+              </button>
+              <button class="icon-button transport-reset" id="resetPlayback" type="button" aria-label="Return both clips to the start" data-tip="Return both clips to the start">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"></use></svg>
+              </button>
+              <div class="seek-wrap" id="seekWrap">
+                <span class="range-end-mark" id="rangeEndMark" hidden aria-hidden="true"></span>
+                <input class="seek-input" id="seekInput" type="range" min="0" max="5" step="0.01" value="0" aria-label="Shared timeline for both takes" aria-valuetext="0.0 seconds of 5.0 seconds">
+              </div>
+              <span class="timecode" aria-label="Current time and total duration"><span id="currentTime">0:00.0</span><span class="timecode-sep">/</span><span class="totalTime" id="totalTime">0:05.0</span></span>
+            </div>
+            <div class="transport-secondary">
+              <span class="sync-status" id="syncStatus" aria-live="polite">
+                <span class="sync-dot" aria-hidden="true"></span>
+                <span id="syncLabel">Ready · silent</span>
+              </span>
+              <div class="speed-group" role="group" aria-label="Playback speed">
+                <button class="speed-button" type="button" data-speed="0.5" aria-pressed="false" aria-label="Play at 0.5 speed">0.5×</button>
+                <button class="speed-button is-on" type="button" data-speed="1" aria-pressed="true" aria-label="Play at 1 speed">1×</button>
+                <button class="speed-button" type="button" data-speed="2" aria-pressed="false" aria-label="Play at 2 speed">2×</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="recipe-panel" aria-labelledby="recipeTitle">
+            <div class="recipe-head">
+              <div class="recipe-title-group">
+                <p class="eyebrow">Generation settings</p>
+                <h3 id="recipeTitle">Recipe <span class="recipe-take" id="recipeTakeLabel">Take A</span></h3>
+              </div>
+              <div class="recipe-actions">
+                <button class="btn btn-quiet btn-sm" id="editDetailsBtn" type="button" hidden>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"></use></svg>
+                  Edit details
+                </button>
+                <button class="btn btn-violet-outline btn-sm" id="recipeReuseBtn" type="button">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"></use></svg>
+                  Reuse settings
+                </button>
+              </div>
+            </div>
+
+            <div class="recipe-content">
+              <div class="recipe-reference">
+                <div class="reference-thumb">
+                  <img id="recipeProductImage" src="assets/source.jpg" alt="SOLA can product reference" width="240" height="240" loading="lazy">
+                  <span class="reference-fallback" aria-hidden="true">SOLA</span>
+                </div>
+                <span class="reference-label">Product ref</span>
+              </div>
+
+              <div class="recipe-prompt-block">
+                <span class="small-label">Prompt</span>
+                <p class="recipe-prompt" id="recipePrompt">“Slowly dolly in toward the citrus can. Keep the wordmark centered and legible.”</p>
+              </div>
+
+              <div class="recipe-specs">
+                <div class="spec"><span class="spec-label">Camera</span><span class="spec-value" id="recipeCamera">Push in</span></div>
+                <div class="spec"><span class="spec-label">Duration</span><span class="spec-value" id="recipeDuration">5.0 s</span></div>
+                <div class="spec"><span class="spec-label">Resolution</span><span class="spec-value" id="recipeResolution">960 × 600</span></div>
+                <div class="spec"><span class="spec-label">Model</span><span class="spec-value" id="recipeModel">Local demo</span></div>
+                <div class="spec"><span class="spec-label">Est. cost</span><span class="spec-value" id="recipeCost">—</span></div>
+              </div>
+            </div>
+
+            <footer class="recipe-foot">
+              <span class="sample-note">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"></use></svg>
+                Sample footage · local motion study, not AI outputs.
+              </span>
+              <button class="text-button" id="resetDemoBtn" type="button">Reset demo</button>
+            </footer>
+          </section>
+        </div>
+
+        <aside class="inspector" aria-labelledby="reviewTitle">
+          <div class="inspector-head">
+            <div class="inspector-title-group">
+              <p class="eyebrow">Active take</p>
+              <h2 id="reviewTitle">Review A</h2>
+              <p class="inspector-subtitle" id="reviewSubtitle">Push in · 5.0 s</p>
+            </div>
+            <div class="take-switch" role="group" aria-label="Switch active take">
+              <button class="take-switch-button is-on" type="button" data-set-active="A" aria-pressed="true">A</button>
+              <button class="take-switch-button" type="button" data-set-active="B" aria-pressed="false">B</button>
+            </div>
+          </div>
+
+          <section class="summary" aria-labelledby="summaryTitle">
+            <div class="section-heading">
+              <h3 id="summaryTitle">A/B summary</h3>
+              <span class="section-note">Dashes are not recorded</span>
+            </div>
+            <div class="summary-table">
+              <div class="summary-row" id="summaryRowA" data-summary-row="A">
+                <span class="summary-badge" aria-hidden="true">A</span>
+                <span class="summary-metric"><b id="sumAvgA">—</b><small>avg score</small></span>
+                <span class="summary-metric"><b id="sumCreditsA">—</b><small>credits</small></span>
+                <span class="summary-metric"><b id="sumWaitA">—</b><small>wait</small></span>
+                <span class="summary-pick" id="sumPickA" hidden>
+                  <svg class="icon icon-solid" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>
+                  <span class="sr-only">Picked take</span>
+                </span>
+              </div>
+              <div class="summary-row" id="summaryRowB" data-summary-row="B">
+                <span class="summary-badge" aria-hidden="true">B</span>
+                <span class="summary-metric"><b id="sumAvgB">—</b><small>avg score</small></span>
+                <span class="summary-metric"><b id="sumCreditsB">—</b><small>credits</small></span>
+                <span class="summary-metric"><b id="sumWaitB">—</b><small>wait</small></span>
+                <span class="summary-pick" id="sumPickB" hidden>
+                  <svg class="icon icon-solid" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>
+                  <span class="sr-only">Picked take</span>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section class="rating-section" aria-labelledby="ratingTitle">
+            <div class="section-heading">
+              <h3 id="ratingTitle">Score this take</h3>
+              <span class="section-note" id="ratedCount">0 of 3</span>
+            </div>
+
+            <div class="criterion" data-criterion="product">
+              <div class="criterion-top">
+                <label id="criterionLabel-product">Product fidelity</label>
+                <span class="criterion-value" id="ratingValue-product" aria-live="polite">—</span>
+              </div>
+              <p class="criterion-hint">Label and silhouette</p>
+              <div class="rating-scale" id="ratingGroup-product" role="group" aria-labelledby="criterionLabel-product">
+                <button type="button" data-score="1" aria-label="Product fidelity, 1 out of 5" aria-pressed="false">1</button>
+                <button type="button" data-score="2" aria-label="Product fidelity, 2 out of 5" aria-pressed="false">2</button>
+                <button type="button" data-score="3" aria-label="Product fidelity, 3 out of 5" aria-pressed="false">3</button>
+                <button type="button" data-score="4" aria-label="Product fidelity, 4 out of 5" aria-pressed="false">4</button>
+                <button type="button" data-score="5" aria-label="Product fidelity, 5 out of 5" aria-pressed="false">5</button>
+              </div>
+            </div>
+
+            <div class="criterion" data-criterion="motion">
+              <div class="criterion-top">
+                <label id="criterionLabel-motion">Motion quality</label>
+                <span class="criterion-value" id="ratingValue-motion" aria-live="polite">—</span>
+              </div>
+              <p class="criterion-hint">Jitter or drift</p>
+              <div class="rating-scale" id="ratingGroup-motion" role="group" aria-labelledby="criterionLabel-motion">
+                <button type="button" data-score="1" aria-label="Motion quality, 1 out of 5" aria-pressed="false">1</button>
+                <button type="button" data-score="2" aria-label="Motion quality, 2 out of 5" aria-pressed="false">2</button>
+                <button type="button" data-score="3" aria-label="Motion quality, 3 out of 5" aria-pressed="false">3</button>
+                <button type="button" data-score="4" aria-label="Motion quality, 4 out of 5" aria-pressed="false">4</button>
+                <button type="button" data-score="5" aria-label="Motion quality, 5 out of 5" aria-pressed="false">5</button>
+              </div>
+            </div>
+
+            <div class="criterion" data-criterion="prompt">
+              <div class="criterion-top">
+                <label id="criterionLabel-prompt">Prompt match</label>
+                <span class="criterion-value" id="ratingValue-prompt" aria-live="polite">—</span>
+              </div>
+              <p class="criterion-hint">Requested camera path</p>
+              <div class="rating-scale" id="ratingGroup-prompt" role="group" aria-labelledby="criterionLabel-prompt">
+                <button type="button" data-score="1" aria-label="Prompt match, 1 out of 5" aria-pressed="false">1</button>
+                <button type="button" data-score="2" aria-label="Prompt match, 2 out of 5" aria-pressed="false">2</button>
+                <button type="button" data-score="3" aria-label="Prompt match, 3 out of 5" aria-pressed="false">3</button>
+                <button type="button" data-score="4" aria-label="Prompt match, 4 out of 5" aria-pressed="false">4</button>
+                <button type="button" data-score="5" aria-label="Prompt match, 5 out of 5" aria-pressed="false">5</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="notes-section" aria-labelledby="notesLabel">
+            <div class="section-heading">
+              <h3 id="notesLabel">Notes</h3>
+              <span class="save-state" id="notesStatus">Autosaves locally</span>
+            </div>
+            <label class="sr-only" for="notesInput">Review notes for this take</label>
+            <textarea id="notesInput" class="notes-input" maxlength="1600" rows="3" placeholder="What did you see? Keep notes specific to this take."></textarea>
+          </section>
+
+          <section class="decision-section">
+            <button class="btn btn-primary pick-cta" id="pickBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" id="pickBtnIcon"></use></svg>
+              <span id="pickBtnLabel">Pick take A</span>
+            </button>
+            <p class="pick-hint" id="pickHint">Mark the take that wins the review.</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check" id="toastIcon"></use></svg>
+    <span id="toastText"></span>
+  </div>
+
+  <dialog class="drawer new-take-dialog" id="newTakeDialog" aria-labelledby="newTakeTitle">
+    <div class="drawer-shell">
+      <header class="drawer-head">
+        <div>
+          <p class="eyebrow">Recipe builder</p>
+          <h2 id="newTakeTitle">New take</h2>
+          <p class="dialog-subtitle" id="newTakeOrigin">A local motion draft. No generation runs here.</p>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close aria-label="Close New take" data-tip="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+
+      <div class="drawer-body">
+        <section class="preview-panel" aria-labelledby="previewSectionTitle">
+          <div class="preview-head">
+            <div>
+              <p class="eyebrow">Motion check</p>
+              <h3 id="previewSectionTitle" class="small-heading">Draft motion</h3>
+            </div>
+            <span class="preview-format" id="previewFormat">16:10 · 960 × 600</span>
+          </div>
+
+          <div class="preview-stage" id="previewStage" role="group" aria-label="Draft motion preview. Local image animation, not generated video.">
+            <div class="motion-plane" id="motionPlane" data-motion="push">
+              <img id="motionSourceImage" class="motion-image" src="assets/source.jpg" alt="SOLA can reference image" width="960" height="600" decoding="async">
+              <div class="motion-fallback" id="motionFallback" aria-hidden="true">
+                <div class="fallback-can fallback-can-large">
+                  <span class="fallback-can-top"></span>
+                  <span class="fallback-can-label">SOLA</span>
+                </div>
+                <span class="fallback-caption">Citrus reference</span>
+              </div>
+            </div>
+            <div class="preview-shade" aria-hidden="true"></div>
+            <span class="local-preview-badge">Draft motion preview · local, not model output</span>
+          </div>
+
+          <div class="preview-toolbar">
+            <div class="preview-meta">
+              <span id="motionLabel">Push in · 5.0 s</span>
+              <span class="preview-caption" id="motionCaption">The image moves locally; this is not a rendered clip.</span>
+            </div>
+            <button class="btn btn-quiet btn-sm" id="previewToggle" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play" id="previewToggleIcon"></use></svg>
+              <span id="previewToggleLabel">Play preview</span>
+            </button>
+          </div>
+
+          <div class="source-row">
+            <div class="source-thumb">
+              <img id="sourceThumb" src="assets/source.jpg" alt="" width="56" height="56">
+              <span class="source-thumb-fallback" aria-hidden="true">REF</span>
+            </div>
+            <div class="source-meta">
+              <span class="source-name" id="sourceFileName">assets/source.jpg</span>
+              <span class="source-help">PNG, JPEG or WebP · stays in this tab</span>
+            </div>
+            <input id="sourceImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <button class="btn btn-quiet btn-sm" id="chooseSourceBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg>
+              Replace image
+            </button>
+          </div>
+          <p class="field-error" id="sourceError" role="alert" hidden></p>
+        </section>
+
+        <section class="form-section">
+          <div class="section-label-row">
+            <label class="field-label" for="recipePromptInput">Prompt</label>
+            <button class="text-button" id="copyPromptBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"></use></svg>
+              Copy prompt
+            </button>
+          </div>
+          <textarea class="prompt-input" id="recipePromptInput" rows="3" maxlength="500" placeholder="Describe the camera move and what must stay legible…"></textarea>
+          <p class="field-help">English prompt. Nothing is sent anywhere.</p>
+        </section>
+
+        <section class="form-section">
+          <div class="form-grid form-grid-two">
+            <div class="field">
+              <label class="field-label" id="newCameraLabel">Camera move</label>
+              <div class="segmented" role="group" aria-labelledby="newCameraLabel" id="newCameraGroup">
+                <button type="button" data-new-camera="Push in" aria-pressed="true">Push in</button>
+                <button type="button" data-new-camera="Orbit right" aria-pressed="false">Orbit right</button>
+                <button type="button" data-new-camera="Static" aria-pressed="false">Static</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" id="newDurationLabel">Duration</label>
+              <div class="segmented" role="group" aria-labelledby="newDurationLabel" id="newDurationGroup">
+                <button type="button" data-new-duration="5" aria-pressed="true">5s</button>
+                <button type="button" data-new-duration="10" aria-pressed="false">10s</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="field">
+            <div class="section-label-row">
+              <label class="field-label" for="modelSelect">Model</label>
+              <a class="inline-link" href="https://help.runwayml.com/hc/en-us/articles/15124877443219-How-do-credits-work" target="_blank" rel="noopener noreferrer">
+                How credits work
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link-external"></use></svg>
+              </a>
+            </div>
+            <select id="modelSelect" class="input-select">
+              <option value="runway">Runway Gen-4.5 · 12 credits/sec</option>
+              <option value="custom">Custom model</option>
+            </select>
+          </div>
+
+          <div class="form-grid form-grid-two compact-gap">
+            <div class="field">
+              <label class="field-label" for="rateInput">Credits / second</label>
+              <input id="rateInput" class="input-text" type="number" min="0" step="0.1" inputmode="decimal" value="12" placeholder="Unknown">
+              <p class="field-help">Editable estimate</p>
+            </div>
+            <div class="field" id="customModelWrap" hidden>
+              <label class="field-label" for="customModelInput">Custom model name</label>
+              <input id="customModelInput" class="input-text" type="text" maxlength="48" placeholder="e.g. Your video model">
+            </div>
+            <div class="field">
+              <label class="field-label" for="resolutionSelect">Resolution</label>
+              <select id="resolutionSelect" class="input-select">
+                <option value="960 × 600">960 × 600 · 16:10</option>
+                <option value="1280 × 800">1280 × 800 · 16:10</option>
+                <option value="1600 × 1000">1600 × 1000 · 16:10</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="estimate-panel" aria-live="polite">
+          <div class="estimate-top">
+            <div>
+              <p class="eyebrow">Est. total</p>
+              <p class="estimate-value"><strong id="costValue">60</strong><span class="estimate-unit" id="costUnit">credits</span></p>
+            </div>
+            <p class="estimate-formula" id="costFormula">5s × 12 credits/sec</p>
+          </div>
+          <p class="estimate-note">Planning estimate only. The rate is editable and is not a platform quote.</p>
+        </section>
+
+        <p class="external-note">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"></use></svg>
+          Copy the recipe into your own video tool, then bring the finished clip back through Import clips.
+        </p>
+        <p class="field-error" id="newTakeError" role="alert" hidden></p>
+      </div>
+
+      <footer class="drawer-foot">
+        <div class="foot-state">
+          <span id="saveState">Draft · not saved</span>
+        </div>
+        <div class="foot-actions">
+          <button class="btn btn-secondary" id="copyRecipeJsonBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"></use></svg>
+            Copy recipe JSON
+          </button>
+          <button class="btn btn-primary" id="saveRecipeBtn" type="button">Save recipe</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal import-dialog" id="importDialog" aria-labelledby="importTitle">
+    <div class="modal-shell">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">Import locally</p>
+          <h2 id="importTitle">Import clips</h2>
+          <p class="dialog-subtitle">Bring externally made footage back into the comparison.</p>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close aria-label="Close Import clips" data-tip="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="local-notice">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"></use></svg>
+          <span>Videos stay in this browser tab. Nothing is uploaded, and local clips reset after a reload.</span>
+        </div>
+
+        <div class="import-grid">
+          <section class="import-slot" data-import-slot="A" aria-labelledby="importSlotATitle">
+            <header class="import-slot-head">
+              <span class="take-badge">A</span>
+              <div>
+                <h3 id="importSlotATitle">Take A</h3>
+                <p class="import-current" id="importCurrentA">Sample clip · assets/push.mp4</p>
+              </div>
+              <span class="slot-source" id="importSourceA">Sample</span>
+            </header>
+
+            <div class="import-preview">
+              <div class="import-thumb">
+                <img id="importThumbA" src="assets/push.jpg" alt="" width="96" height="60">
+                <span class="import-thumb-fallback" aria-hidden="true">A</span>
+              </div>
+              <div class="import-preview-copy">
+                <span>Replace only when a new file validates.</span>
+                <span class="import-existing-note">Existing footage stays until you apply.</span>
+              </div>
+            </div>
+
+            <div class="import-upload-row">
+              <input id="importFileA" type="file" accept="video/*" hidden>
+              <button class="btn btn-secondary btn-sm file-trigger" id="importChooseA" type="button" data-file-for="importFileA">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"></use></svg>
+                Choose video
+              </button>
+              <span class="import-status" id="importStatusA" aria-live="polite">No new file</span>
+            </div>
+
+            <div class="import-fields">
+              <div class="field field-span-two">
+                <label class="field-label" for="importNameA">Name</label>
+                <input class="input-text" id="importNameA" type="text" maxlength="48" placeholder="Take name">
+              </div>
+              <div class="field field-span-two">
+                <label class="field-label" for="importPromptA">Prompt</label>
+                <textarea class="prompt-input prompt-compact" id="importPromptA" rows="2" maxlength="500" placeholder="What was this clip asked to do?"></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="importCameraA">Camera</label>
+                <select class="input-select" id="importCameraA">
+                  <option>Push in</option>
+                  <option>Orbit right</option>
+                  <option>Static</option>
+                  <option value="">Not specified</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="importModelA">Model used <span class="optional">optional</span></label>
+                <input class="input-text" id="importModelA" type="text" maxlength="48" placeholder="No model recorded">
+              </div>
+              <div class="field">
+                <label class="field-label" for="importWaitA">Render wait · sec</label>
+                <input class="input-text" id="importWaitA" type="number" min="0" step="1" inputmode="numeric" placeholder="—">
+              </div>
+              <div class="field">
+                <label class="field-label" for="importCreditsA">Credits used</label>
+                <input class="input-text" id="importCreditsA" type="number" min="0" step="0.1" inputmode="decimal" placeholder="—">
+              </div>
+            </div>
+
+            <div class="recipe-select-row" id="importRecipeRowA" hidden>
+              <label class="field-label" for="importRecipeA">Start from a saved recipe</label>
+              <select class="input-select input-compact" id="importRecipeA">
+                <option value="">Choose a recipe…</option>
+              </select>
+              <p class="recipe-feedback" id="importRecipeFeedbackA" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="import-slot" data-import-slot="B" aria-labelledby="importSlotBTitle">
+            <header class="import-slot-head">
+              <span class="take-badge">B</span>
+              <div>
+                <h3 id="importSlotBTitle">Take B</h3>
+                <p class="import-current" id="importCurrentB">Sample clip · assets/orbit.mp4</p>
+              </div>
+              <span class="slot-source" id="importSourceB">Sample</span>
+            </header>
+
+            <div class="import-preview">
+              <div class="import-thumb">
+                <img id="importThumbB" src="assets/orbit.jpg" alt="" width="96" height="60">
+                <span class="import-thumb-fallback" aria-hidden="true">B</span>
+              </div>
+              <div class="import-preview-copy">
+                <span>Replace only when a new file validates.</span>
+                <span class="import-existing-note">Existing footage stays until you apply.</span>
+              </div>
+            </div>
+
+            <div class="import-upload-row">
+              <input id="importFileB" type="file" accept="video/*" hidden>
+              <button class="btn btn-secondary btn-sm file-trigger" id="importChooseB" type="button" data-file-for="importFileB">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"></use></svg>
+                Choose video
+              </button>
+              <span class="import-status" id="importStatusB" aria-live="polite">No new file</span>
+            </div>
+
+            <div class="import-fields">
+              <div class="field field-span-two">
+                <label class="field-label" for="importNameB">Name</label>
+                <input class="input-text" id="importNameB" type="text" maxlength="48" placeholder="Take name">
+              </div>
+              <div class="field field-span-two">
+                <label class="field-label" for="importPromptB">Prompt</label>
+                <textarea class="prompt-input prompt-compact" id="importPromptB" rows="2" maxlength="500" placeholder="What was this clip asked to do?"></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="importCameraB">Camera</label>
+                <select class="input-select" id="importCameraB">
+                  <option>Push in</option>
+                  <option>Orbit right</option>
+                  <option>Static</option>
+                  <option value="">Not specified</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="importModelB">Model used <span class="optional">optional</span></label>
+                <input class="input-text" id="importModelB" type="text" maxlength="48" placeholder="No model recorded">
+              </div>
+              <div class="field">
+                <label class="field-label" for="importWaitB">Render wait · sec</label>
+                <input class="input-text" id="importWaitB" type="number" min="0" step="1" inputmode="numeric" placeholder="—">
+              </div>
+              <div class="field">
+                <label class="field-label" for="importCreditsB">Credits used</label>
+                <input class="input-text" id="importCreditsB" type="number" min="0" step="0.1" inputmode="decimal" placeholder="—">
+              </div>
+            </div>
+
+            <div class="recipe-select-row" id="importRecipeRowB" hidden>
+              <label class="field-label" for="importRecipeB">Start from a saved recipe</label>
+              <select class="input-select input-compact" id="importRecipeB">
+                <option value="">Choose a recipe…</option>
+              </select>
+              <p class="recipe-feedback" id="importRecipeFeedbackB" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
+        <p class="field-error modal-error" id="importError" role="alert" hidden></p>
+      </div>
+
+      <footer class="modal-foot">
+        <div class="foot-state">
+          <span>Only valid, newly chosen files are replaced.</span>
+        </div>
+        <div class="foot-actions">
+          <button class="btn btn-secondary" id="cancelImportBtn" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" id="applyImportBtn" type="button" disabled>Import clips</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal details-dialog" id="detailsDialog" aria-labelledby="detailsTitle">
+    <div class="modal-shell">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">Imported clip</p>
+          <h2 id="detailsTitle">Edit take details</h2>
+          <p class="dialog-subtitle">Update recorded information. The video file stays unchanged.</p>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close aria-label="Close edit details" data-tip="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+
+      <div class="modal-body details-body">
+        <div class="details-grid">
+          <div class="field">
+            <label class="field-label" for="editName">Name</label>
+            <input class="input-text" id="editName" type="text" maxlength="48">
+          </div>
+          <div class="field">
+            <label class="field-label" for="editCamera">Camera</label>
+            <select class="input-select" id="editCamera">
+              <option>Push in</option>
+              <option>Orbit right</option>
+              <option>Static</option>
+              <option value="">Not specified</option>
+            </select>
+          </div>
+          <div class="field field-span-two">
+            <label class="field-label" for="editPrompt">Prompt</label>
+            <textarea class="prompt-input" id="editPrompt" rows="3" maxlength="500"></textarea>
+          </div>
+          <div class="field field-span-two">
+            <label class="field-label" for="editModel">Model used <span class="optional">optional</span></label>
+            <input class="input-text" id="editModel" type="text" maxlength="48" placeholder="No model recorded">
+          </div>
+          <div class="field">
+            <label class="field-label" for="editWait">Render wait · sec</label>
+            <input class="input-text" id="editWait" type="number" min="0" step="1" inputmode="numeric" placeholder="—">
+          </div>
+          <div class="field">
+            <label class="field-label" for="editCredits">Credits used</label>
+            <input class="input-text" id="editCredits" type="number" min="0" step="0.1" inputmode="decimal" placeholder="—">
+          </div>
+        </div>
+        <p class="field-help">File resolution and duration are read from the imported video.</p>
+        <p class="field-error" id="editError" role="alert" hidden></p>
+      </div>
+
+      <footer class="modal-foot">
+        <div class="foot-state"></div>
+        <div class="foot-actions">
+          <button class="btn btn-secondary" id="cancelEditBtn" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" id="saveEditBtn" type="button">Save details</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
