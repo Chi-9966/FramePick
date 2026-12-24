@@ -48,14 +48,6 @@ const estimateText = (v) => {
 
 /* ---------- 常量与初始数据 ---------- */
 const TEMPLATES = {
-  product: {
-    name: '商品视频',
-    dims: [
-      { id: 'fidelity', name: '商品还原度', weight: 40 },
-      { id: 'motion', name: '动作流畅度', weight: 35 },
-      { id: 'prompt', name: '提示词匹配度', weight: 25 },
-    ],
-  },
   general: {
     name: '通用视频',
     dims: [
@@ -64,15 +56,25 @@ const TEMPLATES = {
       { id: 'story', name: '创意叙事', weight: 25 },
     ],
   },
+  ai: {
+    name: 'AI 生成视频',
+    dims: [
+      { id: 'subject_consistency', name: '主体一致性', weight: 40 },
+      { id: 'motion_naturalness', name: '运动自然度', weight: 35 },
+      { id: 'prompt_alignment', name: '提示词匹配度', weight: 25 },
+    ],
+  },
 };
 const DEMO_DEFS = [
-  { id: 'demo-push', slot: 'A', thumb: 'assets/push.jpg', size: 2042355, fileName: 'push.mp4', name: '正面推进', mime: 'video/mp4', fallback: { duration: 5, width: 960, height: 600 } },
-  { id: 'demo-orbit', slot: 'B', thumb: 'assets/orbit.jpg', size: 1793132, fileName: 'orbit.mp4', name: '向右环绕', mime: 'video/mp4', fallback: { duration: 5, width: 960, height: 600 } },
+  { id: 'demo-wide', slot: 'A', thumb: 'assets/wide.jpg', size: 1189399, fileName: 'wide.mp4', name: '远景横移', mime: 'video/mp4', fallback: { duration: 8, width: 1152, height: 648 } },
+  { id: 'demo-close', slot: 'B', thumb: 'assets/close.jpg', size: 1204644, fileName: 'close.mp4', name: '近景推进', mime: 'video/mp4', fallback: { duration: 8, width: 1152, height: 648 } },
 ];
 const DEMO_SEEDS = [
-  { id: 'seed-orbit-open', sourceId: 'demo-orbit', start: 0, end: 3, use: '开场', customUse: '', note: '环绕开场吸引注意力' },
-  { id: 'seed-push-close', sourceId: 'demo-push', start: 1, end: 5, use: '收尾', customUse: '', note: '推进收尾让人看清商标' },
+  { id: 'seed-wide-open', sourceId: 'demo-wide', start: 0, end: 3, use: '开场', customUse: '', note: '远景横移：交代环境与开场节奏' },
+  { id: 'seed-close-main', sourceId: 'demo-close', start: 3, end: 7, use: '自定义', customUse: '主体', note: '近景推进：聚焦主体细节' },
 ];
+// 仅用于迁移旧版本未改过名的真实项目；用转义保留原值，避免旧名称进入界面文案。
+const LEGACY_DEFAULT_PROJECT = '\u6c14\u6ce1\u6a59\u6c41 \u00b7 \u54c1\u724c\u77ed\u7247\u9009\u7247';
 const DB_NAME = 'framepick.v2';
 const DB_STORE = 'videos';
 const PROJECT_NS = location.pathname;
@@ -81,11 +83,28 @@ const blobKey = (id) => `${PROJECT_NS}::${id}`;
 
 /* ---------- DOM 引用 ---------- */
 const el = {
-  header: $('.app-header'),
+  warnBox: $('#warn'),
   project: $('#project'),
   saved: $('#saved'),
+  homeView: $('#homeView'),
+  studioView: $('#studioView'),
+  homeBtn: $('#homeBtn'),
+  homeDrop: $('#homeDrop'),
+  homeImport: $('#homeImport'),
+  tryDemo: $('#tryDemo'),
+  exitDemo: $('#exitDemo'),
+  demoFlag: $('#demoFlag'),
+  continueProject: $('#continueProject'),
+  resumeCard: $('#resumeCard'),
+  resumeTitle: $('#resumeTitle'),
+  resumeMeta: $('#resumeMeta'),
+  homeDemoNote: $('#homeDemoNote'),
+  homeHow: $('#homeHow'),
+  featureCompare: $('#featureCompare'),
+  featureLoop: $('#featureLoop'),
+  featureRubric: $('#featureRubric'),
+  featureShortlist: $('#featureShortlist'),
   help: $('#help'),
-  reset: $('#reset'),
   exportBtn: $('#export'),
   warn: $('#warn'),
   warnText: $('#warnText'),
@@ -147,6 +166,12 @@ const videos = { A: $('#A'), B: $('#B'), solo: $('#soloVideo') };
 
 /* ---------- 运行时状态 ---------- */
 let state = null;
+let realState = null;
+let demoMode = false;
+let view = 'home';
+let demoBusy = false;
+let realSaveState = 'idle';
+let realSaveText = '尚未保存';
 let time = 0;
 let playing = false;
 let soloMode = false;
@@ -155,7 +180,6 @@ let soundOn = false;
 let speed = 1;
 let currentTab = 'review';
 let undoStack = [];
-let referenceDataUrl = '';
 let activeModal = null;
 let clipEditingId = null;
 let preview = null;
@@ -215,16 +239,17 @@ function makeVersion(fields) {
 
 function makeDefaultState(versions = null) {
   const list = versions || [];
+  const isDemo = list.length > 0 && list.every((v) => v.isDemo);
   return {
     schema: 2,
-    project: '气泡橙汁 · 品牌短片选片',
-    demoActive: list.length > 0 && list.every((v) => v.isDemo),
+    project: isDemo ? '示例 · 视频对比与选片' : '未命名项目',
+    demoActive: isDemo,
     versions: list,
     slotA: list[0]?.id || null,
     slotB: list[1]?.id || null,
     activeId: list[1]?.id || list[0]?.id || null,
-    rubric: { template: 'product', dims: presetDims('product') },
-    cuts: list.length ? DEMO_SEEDS.map((c) => ({ ...c })) : [],
+    rubric: { template: 'general', dims: presetDims('general') },
+    cuts: isDemo ? DEMO_SEEDS.map((c) => ({ ...c })) : [],
     sort: 'original',
   };
 }
@@ -319,17 +344,28 @@ function clampTime(jumpIfLoop = false) {
   time = Math.round(time * 1000) / 1000;
 }
 
+function isDemoOnlyRecord(raw) {
+  if (!raw || typeof raw !== 'object') return false;
+  const list = Array.isArray(raw.versions) ? raw.versions : [];
+  const allDemo = list.length > 0 && list.every((v) => v && v.isDemo === true);
+  const demoFlagOnly = !!raw.demoActive && list.every((v) => !v || v.isDemo !== false);
+  return allDemo || demoFlagOnly;
+}
+
 function normalizeRestored(raw) {
   if (!raw || typeof raw !== 'object' || raw.schema !== 2 || !Array.isArray(raw.versions)) return null;
+  if (isDemoOnlyRecord(raw)) return null;
+  let project = typeof raw.project === 'string' ? raw.project.trim().slice(0, 44) : '';
+  if (!project || project === LEGACY_DEFAULT_PROJECT) project = '未命名项目';
   const s = {
     schema: 2,
-    project: typeof raw.project === 'string' ? raw.project.slice(0, 44) : '未命名项目',
+    project,
     demoActive: false,
     versions: [],
     slotA: raw.slotA || null,
     slotB: raw.slotB || null,
     activeId: raw.activeId || null,
-    rubric: { template: 'product', dims: presetDims('product') },
+    rubric: { template: 'general', dims: presetDims('general') },
     cuts: [],
     sort: ['original', 'best', 'picks'].includes(raw.sort) ? raw.sort : 'original',
   };
@@ -342,12 +378,23 @@ function normalizeRestored(raw) {
       dims.push({ id: d.id, name: String(d.name ?? '').slice(0, 18), weight: clamp(Math.round(Number(d.weight) || 0), 0, 100) });
     }
   }
-  if (!dims.length) dims = presetDims('product');
-  const template = raw.rubric && ['product', 'general', 'custom'].includes(raw.rubric.template) ? raw.rubric.template : 'custom';
+  const allowedTemplates = ['general', 'ai', 'custom'];
+  let template = raw.rubric && typeof raw.rubric.template === 'string' ? raw.rubric.template : '';
+  if (!dims.length) {
+    const fallback = TEMPLATES[template] ? template : 'general';
+    dims = presetDims(fallback);
+    template = fallback;
+  } else if (!allowedTemplates.includes(template)) {
+    template = 'custom';
+  } else if (TEMPLATES[template]) {
+    const preset = TEMPLATES[template].dims;
+    const same = preset.length === dims.length && preset.every((d, i) => d.id === dims[i].id && d.name === dims[i].name && Number(d.weight) === Number(dims[i].weight));
+    if (!same) template = 'custom';
+  }
   s.rubric = { template, dims };
   const seenVersions = new Set();
   for (const rv of raw.versions) {
-    if (!rv || typeof rv.id !== 'string' || seenVersions.has(rv.id)) continue;
+    if (!rv || typeof rv.id !== 'string' || seenVersions.has(rv.id) || rv.isDemo) continue;
     const duration = Number(rv.duration);
     if (!Number.isFinite(duration) || duration <= 0) continue;
     seenVersions.add(rv.id);
@@ -383,7 +430,7 @@ function normalizeRestored(raw) {
     }
   }
   normalizeSlotsFor(s);
-  s.demoActive = s.versions.length > 0 && s.versions.every((v) => v.isDemo);
+  s.demoActive = false;
   return s;
 }
 
@@ -462,7 +509,7 @@ async function idbDeleteKeys(keys) {
 
 function refreshWarn() {
   const parts = [];
-  if (storageError) parts.push(`本机保存失败：${storageError}。当前更改可能无法在刷新后保留。`);
+  if (storageError && !demoMode) parts.push(`本机保存失败：${storageError}。当前更改可能无法在刷新后保留。`);
   if (importErrors.length) parts.push(...importErrors);
   el.warn.hidden = parts.length === 0;
   el.warnText.textContent = parts.join(' ');
@@ -475,6 +522,7 @@ function setSaveStatus(mode, text, title = '') {
 }
 
 function schedulePersist(delay = 180) {
+  if (demoMode) return;
   if (saveTimer) clearTimeout(saveTimer);
   setSaveStatus('saving', '正在保存…');
   saveTimer = setTimeout(() => { saveTimer = 0; persistNow(); }, delay);
@@ -482,24 +530,31 @@ function schedulePersist(delay = 180) {
 
 function persistNow() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+  if (demoMode) return true;
   try {
     localStorage.setItem(META_KEY, JSON.stringify(snapshotState()));
   } catch (err) {
     storageError = `浏览器本地存储不可用或空间不足（${err.message || '写入失败'}）`;
+    realSaveState = 'error';
+    realSaveText = '保存失败：本机存储不可用';
     refreshWarn();
-    setSaveStatus('error', '保存失败：本机存储不可用');
+    setSaveStatus(realSaveState, realSaveText);
     return false;
   }
   if (pendingBlobIds.size > 0) {
     storageError = blobStoreMessage || '视频未能写入 IndexedDB';
+    realSaveState = 'error';
+    realSaveText = '保存失败：视频未能写入本机';
     refreshWarn();
-    setSaveStatus('error', '保存失败：视频未能写入本机');
+    setSaveStatus(realSaveState, realSaveText);
     return false;
   }
   storageError = '';
   refreshWarn();
   const stamp = timeString();
-  setSaveStatus('saved', `已保存到本机 · ${stamp}`, `项目元数据已保存在此浏览器，导入的视频保存在 IndexedDB。最近保存 ${stamp}`);
+  realSaveState = 'saved';
+  realSaveText = `已保存到本机 · ${stamp}`;
+  setSaveStatus(realSaveState, realSaveText, `项目元数据已保存在此浏览器，导入的视频保存在 IndexedDB。最近保存 ${stamp}`);
   return true;
 }
 
@@ -590,16 +645,18 @@ function probeVideo(blob) {
   });
 }
 
-// 两条内置样片各约 2 MB。先缓存到本页，避免静态服务器缺少分段请求时无法拖动。
+// 示例用到时才加载：先取回为 Blob，避免静态服务器缺少分段请求时无法拖动。
 const sampleCache = new Map();
 async function sampleURL(def) {
   const path = 'assets/' + def.fileName;
   if (location.protocol === 'file:') return path;
   if (!sampleCache.has(path)) {
-    sampleCache.set(path, fetch(path).then(r => r.ok ? r.blob() : null).catch(() => null));
+    sampleCache.set(path, fetch(path).then(async (r) => {
+      if (!r.ok) return path;
+      return URL.createObjectURL(await r.blob());
+    }).catch(() => path));
   }
-  const data = await sampleCache.get(path);
-  return data ? URL.createObjectURL(data) : path;
+  return sampleCache.get(path);
 }
 
 async function hydrateFreshDemos() {
@@ -610,15 +667,11 @@ async function hydrateFreshDemos() {
       url: await sampleURL(def),
     });
   }));
-  const pushDemo = versions.find((v) => v.id === 'demo-push');
-  const orbitDemo = versions.find((v) => v.id === 'demo-orbit');
-  if (pushDemo) pushDemo.trim = { in: 1, out: maxForVersion(pushDemo) };
-  if (orbitDemo) orbitDemo.trim = { in: 0, out: Math.min(3, maxForVersion(orbitDemo)) };
-  state = makeDefaultState(versions);
-  soloMode = false;
-  loopOn = false;
-  time = 0;
-  undoStack = [];
+  const wide = versions.find((v) => v.id === 'demo-wide');
+  const close = versions.find((v) => v.id === 'demo-close');
+  if (wide) wide.trim = { in: 0, out: Math.min(3, maxForVersion(wide)) };
+  if (close) close.trim = { in: Math.min(3, maxForVersion(close)), out: Math.min(7, maxForVersion(close)) };
+  return makeDefaultState(versions);
 }
 
 /* ---------- 界面渲染 ---------- */
@@ -626,14 +679,63 @@ function renderHeader() {
   if (document.activeElement !== el.project) el.project.value = state.project;
   const n = state.versions.length;
   el.total.textContent = n ? `${n} 个版本` : '暂无版本';
-  el.description.textContent = state.demoActive
-    ? '同步对照两版，在时间轴上圈定好镜头。示例为 5 秒静音本地原创三维动画，非 AI 生成。'
-    : '同步对照版本，在时间轴上圈定好镜头；留用片段按顺序组成选片单，素材只在本机处理。';
+  el.description.textContent = demoMode
+    ? '两版共用时间轴。选中一条视频，标记起止点，即可把片段加入选片单。'
+    : (n ? '同步对照版本，在时间轴上圈定镜头留用；按自定义标准加权评分，选片单可排序、预览并导出。' : '导入本地视频，开始同步对比与选片。');
   el.cutCount.textContent = String(state.cuts.length);
   if (n === 0) el.libSummary.textContent = '等待导入本地视频';
-  else if (state.demoActive) el.libSummary.textContent = `${n} 个示例 · 本地原创三维动画，非 AI 生成`;
+  else if (demoMode) el.libSummary.textContent = `${n} 个示例 · 仅用于体验功能，不写入项目`;
   else el.libSummary.textContent = `${n} 个本机版本 · 素材不上传`;
   if (el.sort.value !== state.sort) el.sort.value = state.sort;
+  if (demoMode) {
+    setSaveStatus('demo', '示例模式 · 不写入项目', '示例与真实项目分开，刷新或退出示例后会回到你已保存的项目');
+  } else if (el.saved.dataset.state === 'demo' || !el.saved.dataset.state) {
+    setSaveStatus(realSaveState, realSaveText);
+  }
+}
+
+function hasRealWork(s) {
+  if (!s) return false;
+  if (s.versions.length || s.cuts.length) return true;
+  if (s.project.trim() && s.project.trim() !== '未命名项目') return true;
+  if (s.rubric.template !== 'general' || s.sort !== 'original') return true;
+  const preset = TEMPLATES.general.dims;
+  return s.rubric.dims.length !== preset.length || !preset.every((d, i) => d.id === s.rubric.dims[i].id && d.name === s.rubric.dims[i].name && Number(d.weight) === Number(s.rubric.dims[i].weight));
+}
+
+function renderHome() {
+  const work = hasRealWork(realState);
+  el.resumeCard.hidden = !work;
+  if (work) {
+    const s = realState;
+    el.resumeTitle.textContent = s.project || '未命名项目';
+    const parts = [`${s.versions.length} 个版本`];
+    if (s.cuts.length) parts.push(`${s.cuts.length} 段已留用`);
+    parts.push(s.versions.length ? '继续评分或导出' : '项目设置已保存');
+    el.resumeMeta.textContent = parts.join(' · ');
+    el.homeDemoNote.textContent = '已有项目时，试用示例不会改变当前项目。';
+  } else {
+    el.homeDemoNote.textContent = '没有素材？用两段示例视频试一遍，不影响自己的项目。';
+  }
+}
+
+function renderView() {
+  const home = view === 'home';
+  document.body.dataset.view = view;
+  document.body.classList.toggle('is-demo', demoMode);
+  el.homeView.hidden = !home;
+  el.studioView.hidden = home;
+  el.demoFlag.hidden = !(demoMode && !home);
+  el.exitDemo.hidden = !(demoMode && !home);
+  if (home) renderHome();
+}
+
+function flashTarget(node) {
+  if (!node) return;
+  node.classList.remove('focus-flash');
+  void node.offsetWidth;
+  node.classList.add('focus-flash');
+  setTimeout(() => node.classList.remove('focus-flash'), 1400);
 }
 
 function capHTML(slot, v, isCurrent) {
@@ -749,8 +851,8 @@ function renderReviewPanel() {
   const stats = scoreStats(v);
   const template = state.rubric.template;
   const options = [
-    ['product', '商品视频（默认）'],
-    ['general', '通用视频'],
+    ['general', '通用视频（默认）'],
+    ['ai', 'AI 生成视频'],
     ['custom', '自定义标准'],
   ].map(([value, label]) => `<option value="${value}" ${template === value ? 'selected' : ''}>${label}</option>`).join('');
   el.panel.innerHTML = `<div class="review" data-review-version="${esc(v.id)}">
@@ -771,6 +873,7 @@ function renderReviewPanel() {
       <label for="templateSelect">模板</label>
       <select id="templateSelect" aria-label="评分标准模板">${options}</select>
     </div>
+    <p class="template-hint" id="templateHint">${template === 'custom' ? '自定义标准：修改会立即生效，维度名称、权重与增删操作都会保存。' : '选择模板即应用；直接修改名称或权重会自动转为自定义标准。'}</p>
     <div class="rubric" id="rubric">${state.rubric.dims.map((d) => criterionHTML(d, v)).join('')}</div>
     <div class="rubric-actions">
       <button type="button" id="addDimension" class="add-dim">＋ 新增评分维度</button>
@@ -855,9 +958,6 @@ function renderRecipePanel() {
     return;
   }
   const p = v.params;
-  const refBox = state.demoActive && referenceDataUrl
-    ? `<details class="ref-box"><summary>查看示例参考图</summary><p>示例素材的原始参考图，仅作对照，不代表当前导入的素材。</p><img src="${referenceDataUrl}" alt="示例参考图"></details>`
-    : '';
   el.panel.innerHTML = `<div class="recipe" data-recipe-version="${esc(v.id)}">
     <div class="recipe-head">
       <div class="recipe-asset"><strong title="${esc(v.name)}">${esc(v.name)}</strong><span>${esc(v.fileName)} · ${Number(v.duration).toFixed(2)} 秒</span></div>
@@ -867,7 +967,7 @@ function renderRecipePanel() {
       </div>
     </div>
     <div class="form-grid">
-      <div class="field"><label for="paramModel">模型</label><input id="paramModel" data-param-field="model" type="text" maxlength="60" value="${esc(p.model)}" placeholder="如：Seedance 2.0" autocomplete="off"></div>
+      <div class="field"><label for="paramModel">模型</label><input id="paramModel" data-param-field="model" type="text" maxlength="60" value="${esc(p.model)}" placeholder="如：视频模型 A" autocomplete="off"></div>
       <div class="field"><label for="paramCamera">运镜</label><input id="paramCamera" data-param-field="camera" type="text" maxlength="60" value="${esc(p.camera)}" placeholder="如：缓慢推近" autocomplete="off"></div>
       <div class="field full"><label for="paramPrompt">提示词 <small>手动记录</small></label><textarea id="paramPrompt" data-param-field="prompt" maxlength="2000" rows="4" placeholder="记录生成这一版时使用的提示词…">${esc(p.prompt)}</textarea></div>
     </div>
@@ -881,7 +981,6 @@ function renderRecipePanel() {
       <strong id="paramEstimate">${esc(estimateText(v))}</strong>
     </div>
     <p class="recipe-foot">参数仅作手动记录，不会调用模型；每个版本独立保存自己的提示词、运镜与积分信息，可随项目导出回查。</p>
-    ${refBox}
   </div>`;
 }
 
@@ -900,6 +999,7 @@ function renderAll() {
   renderPanel();
   updateTransportUI();
   syncMediaSources();
+  renderView();
 }
 
 /* ---------- 媒体同步与播放引擎 ---------- */
@@ -1448,6 +1548,8 @@ function setTemplateCustom() {
   if (state.rubric.template !== 'custom') state.rubric.template = 'custom';
   const select = $('#templateSelect', el.panel);
   if (select && select.value !== 'custom') select.value = 'custom';
+  const hint = $('#templateHint', el.panel);
+  if (hint) hint.textContent = '自定义标准：修改会立即生效，维度名称、权重与增删操作都会保存。';
 }
 
 function hasAnyRatings() {
@@ -1458,16 +1560,22 @@ function applyTemplateFromSelect(select) {
   const target = select.value;
   const current = state.rubric.template;
   if (target === 'custom') {
-    if (current !== 'custom') select.value = current;
+    if (current === 'custom') return;
+    state.rubric = { template: 'custom', dims: cloneDims(state.rubric.dims) };
+    renderReviewPanel();
+    renderLibrary();
+    persistNow();
+    showToast('已转为自定义标准，可继续修改维度与权重');
     return;
   }
+  if (!TEMPLATES[target]) { select.value = current; return; }
   if (target === current) return;
   const nextDims = presetDims(target);
   const currentDims = state.rubric.dims;
   const same = nextDims.length === currentDims.length && nextDims.every((d, i) => d.id === currentDims[i].id && d.name === currentDims[i].name && Number(d.weight) === Number(currentDims[i].weight));
   if (!same) {
     const shouldConfirm = hasAnyRatings() || current === 'custom';
-    if (shouldConfirm && !window.confirm(`切换为“${TEMPLATES[target].name}”模板会替换当前评分标准，并清空各版本已有评分。是否继续？`)) {
+    if (shouldConfirm && !window.confirm(`切换为“${TEMPLATES[target].name}”模板会替换当前维度与权重，并清空各版本已有评分。是否继续？`)) {
       select.value = current;
       return;
     }
@@ -1716,7 +1824,7 @@ function openClipDialog(existingId = null) {
       <div class="modal-field"><label for="clipStart">起点（秒）</label><input id="clipStart" type="number" min="0" max="${maxT.toFixed(2)}" step="0.01" value="${start.toFixed(2)}"></div>
       <div class="modal-field"><label for="clipEnd">终点（秒）</label><input id="clipEnd" type="number" min="0" max="${maxT.toFixed(2)}" step="0.01" value="${end.toFixed(2)}"></div>
       <div class="modal-field"><label for="clipUse">用途</label><select id="clipUse">${options}</select></div>
-      <div class="modal-field" id="clipCustomField" ${use === '自定义' ? '' : 'hidden'}><label for="clipCustomUse">自定义用途</label><input id="clipCustomUse" type="text" maxlength="18" value="${esc(custom)}" placeholder="例如：产品特写"></div>
+      <div class="modal-field" id="clipCustomField" ${use === '自定义' ? '' : 'hidden'}><label for="clipCustomUse">自定义用途</label><input id="clipCustomUse" type="text" maxlength="18" value="${esc(custom)}" placeholder="例如：主体镜头"></div>
       <div class="modal-field full"><label for="clipNote">留用理由 / 备注</label><textarea id="clipNote" maxlength="300" rows="3" placeholder="为什么留用这个镜头？写给剪辑师看。">${esc(editing?.note || '')}</textarea></div>
       <div id="clipError" class="form-error full" role="alert" hidden></div>
     </form>
@@ -2054,7 +2162,7 @@ function buildExportObject() {
         id: v.id,
         name: v.name,
         fileName: v.fileName,
-        source: v.isDemo ? '示例（本地原创三维动画）' : '本机导入',
+        source: v.isDemo ? '示例（本地静音样片）' : '本机导入',
         durationSeconds: v.duration,
         width: v.width,
         height: v.height,
@@ -2167,17 +2275,17 @@ function openHelp() {
   showModal('help', '使用说明与快捷键', `
     <div class="help-grid">
       <div class="help-section">
-        <h3>一条顺手的工作路径</h3>
-        <p>打开项目先看到两段示例。用“起点 / 终点”截出想看的镜头，点“循环”后播放，就能在选区里反复看。满意后点“留用片段”，选用途并写明理由；再到“评审”调整标准、权重和分数；最后在“选片单”调整顺序或连续预览，在“导出”生成中文选片单。</p>
+        <h3>从首页开始</h3>
+        <p>首页可直接拖入、点选或一次选中多段视频。也可以点“试用示例”，查看 A/B 同步对比、片段循环、加权评分和选片单。试用示例与真实项目分开，不会清空或覆盖已保存的项目；点“退出示例”或返回首页即可回到自己的项目，刷新也不会停留在示例。</p>
       </div>
       <hr class="help-rule">
       <div class="help-section">
         <h3>导入与版本库</h3>
-        <p>点击“导入视频”或把视频拖进页面，支持一次多选。第一批可读取的真实素材会替换两段示例，之后导入只会追加，不会丢前面的版本。点击版本卡片切换评审对象；用“设为 A / 设为 B”调整对比对象，“单片查看”只放大看当前版本。每段素材独立保存自己的评分、备注、选区和参数。</p>
+        <p>工作台内点“导入视频”或“追加视频”可继续加入本地文件，支持一次多选。点击版本卡片切换评审对象；用“设为 A / 设为 B”调整对比对象，“单片查看”只放大看当前版本。每段素材独立保存自己的评分、备注、选区和参数。</p>
       </div>
       <div class="help-section">
         <h3>同步播放与选区</h3>
-        <p>对比位共用播放、时间轴、倍速和逐帧微调；选区与循环跟随当前评审版本。开启循环后，播放到出点会立刻回到入点继续；短片播完会停在末帧，长片继续。切换版本时若循环开启，会自动跳到该版本的入点。</p>
+        <p>对比位共用播放、时间轴、倍速和逐帧微调；用“起点 / 终点”圈定想看的镜头，开启循环后，播放到出点会回到入点继续。选区与循环跟随当前评审版本；切换版本时若循环开启，会自动跳到该版本的入点。</p>
         <div class="shortcut-list">
           <kbd>空格</kbd><span>播放 / 暂停</span>
           <kbd>I</kbd><span>把当前时间设为起点</span>
@@ -2189,16 +2297,92 @@ function openHelp() {
       </div>
       <div class="help-section">
         <h3>评分与参数</h3>
-        <p>默认使用商品视频标准（商品还原度、动作流畅度、提示词匹配度），也可以切换通用视频模板，或直接改名、改权重、增删维度。未评项不计 0 分，加权均分只在已评维度中按其权重计算；每项可单独撤销，也可“撤销上次评分”。同一维度改权重不会错配分数；切换模板会清空已有评分。参数区的模型、提示词、运镜、积分和耗时均手动记录，仅用于回查。</p>
+        <p>默认使用通用视频标准，也可选择“AI 生成视频”模板，或在模板下拉中选择“自定义标准”保留当前维度继续编辑。直接改维度名称、权重或增删维度也会自动转为自定义标准。未评项不计 0 分，加权均分只在已评维度中按其权重计算；每项可单独撤销，也可“撤销上次评分”。应用内置模板会替换维度并清空评分，操作前会确认。参数区的模型、提示词、运镜、积分与耗时仅作手动记录，用于回查。</p>
       </div>
       <div class="help-section">
         <h3>保存与导出</h3>
-        <p>项目会自动保存在当前浏览器：评分、备注、标准、选片单和参数存于本机记录，导入的视频存于 IndexedDB，不上传网络。刷新同一浏览器、同一路径即可继续；写入失败时页面顶部会出现提示。导出包括中文选片单 CSV、评审与参数 CSV 和完整 JSON。“恢复示例”会清空当前项目并恢复示例，执行前会先确认。</p>
+        <p>真实项目自动保存在当前浏览器：评分、备注、标准、选片单和参数存于本机记录，导入的视频存于 IndexedDB，不上传网络。回到首页不会丢失数据，刷新后点“继续当前项目”即可。写入失败时页面顶部会出现提示。导出包括中文选片单 CSV、评审与参数 CSV 和完整 JSON。</p>
       </div>
     </div>`);
 }
 
-/* ---------- 导入、移除与恢复示例 ---------- */
+/* ---------- 首页、示例与真实项目的切换 ---------- */
+async function enterDemo(focus = 'compare') {
+  if (demoBusy) return;
+  demoBusy = true;
+  const btn = el.tryDemo;
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '正在载入示例…'; }
+  try {
+    if (hasRealWork(realState)) persistNow();
+    const demoState = await hydrateFreshDemos();
+    pausePlayback({ render: false });
+    if (el.modal.open) closeModal();
+    state = demoState;
+    demoMode = true;
+    view = 'studio';
+    soloMode = false;
+    loopOn = focus === 'loop';
+    soundOn = false;
+    speed = 1;
+    undoStack = [];
+    clipEditingId = null;
+    currentTab = focus === 'shortlist' ? 'cuts' : 'review';
+    time = loopOn ? (activeVersion()?.trim.in || 0) : 0;
+    importErrors = [];
+    renderAll();
+    const target = focus === 'compare' ? el.stage : focus === 'loop' ? el.loopBtn : $('#panelShell');
+    flashTarget(target);
+    if (focus === 'compare') window.scrollTo(0, 0);
+    else if ((focus === 'rubric' || focus === 'shortlist') && window.innerWidth <= 980) {
+      requestAnimationFrame(() => target?.scrollIntoView({ block: 'start' }));
+    }
+  } catch (err) {
+    showToast('示例素材载入失败，请稍后重试；你的项目没有改动。', 'error');
+  } finally {
+    demoBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
+}
+
+function exitDemoToHome() {
+  if (!demoMode) return;
+  pausePlayback({ render: false });
+  if (el.modal.open) closeModal();
+  state = realState;
+  demoMode = false;
+  view = 'home';
+  soloMode = false;
+  loopOn = false;
+  soundOn = false;
+  speed = 1;
+  time = 0;
+  undoStack = [];
+  clipEditingId = null;
+  importErrors = [];
+  renderAll();
+  refreshWarn();
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  if (demoMode) { exitDemoToHome(); return; }
+  pausePlayback({ render: false });
+  if (el.modal.open) closeModal();
+  persistNow();
+  view = 'home';
+  renderAll();
+  window.scrollTo(0, 0);
+}
+
+function continueCurrentProject() {
+  if (view === 'studio') return;
+  view = 'studio';
+  renderAll();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 导入与移除 ---------- */
 async function handleFiles(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
@@ -2224,19 +2408,19 @@ async function handleFiles(fileList) {
       }));
     }
     if (valid.length) {
-      const replaceDemo = state.versions.length > 0 && state.demoActive && state.versions.every((v) => v.isDemo);
+      const fromDemo = demoMode;
       pausePlayback({ render: false });
-      if (replaceDemo) {
-        for (const old of state.versions) { if (old.url?.startsWith("blob:")) URL.revokeObjectURL(old.url); }
-        state.versions = [];
-        state.cuts = [];
-        undoStack = [];
+      if (fromDemo) {
+        if (el.modal.open) closeModal();
+        state = realState;
+        demoMode = false;
         soloMode = false;
         loopOn = false;
+        soundOn = false;
+        speed = 1;
         time = 0;
-        state.activeId = null;
-        state.slotA = null;
-        state.slotB = null;
+        undoStack = [];
+        clipEditingId = null;
       }
       for (const v of valid) {
         state.versions.push(v);
@@ -2254,21 +2438,23 @@ async function handleFiles(fileList) {
       normalizeSlotsFor(state);
       ensureActiveInvariant();
       clampTime(true);
+      view = 'studio';
+      currentTab = currentTab || 'review';
       renderAll();
       importErrors = failed.slice();
       const ok = persistNow();
       refreshWarn();
       if (ok) {
         if (failed.length) showToast(`已导入 ${valid.length} 个视频，另有 ${failed.length} 个读取失败`);
-        else if (replaceDemo) showToast(`已导入 ${valid.length} 个视频，并替换示例`);
+        else if (fromDemo) showToast(`已导入 ${valid.length} 个视频，已退出示例并加入你的项目`);
         else showToast(`已导入 ${valid.length} 个视频，已加入版本库`);
       } else {
         showToast(`已导入 ${valid.length} 个视频，但本机保存失败，请查看顶部提示。`, 'error');
       }
     } else {
       importErrors = failed.length ? failed.slice() : ['没有可读取的视频文件。'];
-      persistNow();
       refreshWarn();
+      if (demoMode) renderHeader(); else setSaveStatus(realSaveState, realSaveText);
       showToast(`未导入任何视频：${failed[0] || '请选择有效的视频文件'}`, 'error');
     }
   } finally {
@@ -2282,7 +2468,7 @@ async function removeVersion(id) {
   const used = cutCountFor(id);
   if (used > 0 && !window.confirm(`移除“${v.name}”会同时移除引用它的 ${used} 个选片片段，是否继续？`)) return;
   pausePlayback({ render: false });
-  if (v.url?.startsWith("blob:")) URL.revokeObjectURL(v.url);
+  if (!v.isDemo && v.url?.startsWith("blob:")) URL.revokeObjectURL(v.url);
   state.versions = state.versions.filter((x) => x.id !== id);
   state.cuts = state.cuts.filter((c) => c.sourceId !== id);
   state.demoActive = state.versions.length > 0 && state.versions.every((x) => x.isDemo);
@@ -2299,51 +2485,23 @@ async function removeVersion(id) {
   showToast(used > 0 ? `已移除版本及 ${used} 个关联片段` : '已移除版本');
 }
 
-async function resetProject() {
-  const message = '恢复示例将清空当前项目的素材、评分、选片单和自定义标准，并重新载入两条示例视频。是否继续？';
-  if (!window.confirm(message)) return;
-  pausePlayback({ render: false });
-  stopPreview();
-  setSaveStatus('saving', '正在恢复示例…');
-  const importedKeys = state.versions.filter((v) => !v.isDemo).map((v) => blobKey(v.id));
-  for (const v of state.versions) { if (v.url?.startsWith("blob:")) URL.revokeObjectURL(v.url); }
-  pendingBlobIds.clear();
-  blobStoreMessage = '';
-  storageError = '';
-  importErrors = [];
-  undoStack = [];
-  currentTab = 'review';
-  soundOn = false;
-  speed = 1;
-  if (importedKeys.length) {
-    try { await idbDeleteKeys(importedKeys); } catch (err) { /* 清理旧素材失败不影响恢复示例 */ }
-  }
-  try {
-    await hydrateFreshDemos();
-    renderAll();
-    persistNow();
-    refreshWarn();
-    showToast('已恢复示例项目');
-  } catch (err) {
-    setSaveStatus('error', '恢复示例失败');
-    showToast('恢复示例失败，请刷新页面后重试。', 'error');
-  }
-}
-
 /* ---------- 启动时读取本机项目 ---------- */
 async function initApp() {
   bindEvents();
-  referenceDataUrl = 'assets/source.jpg';
   let loaded = null;
   let parseError = '';
   try {
     const raw = localStorage.getItem(META_KEY);
     if (raw) {
-      loaded = normalizeRestored(JSON.parse(raw));
-      if (!loaded) parseError = '本机项目记录格式无法识别，已载入示例项目。';
+      let parsed = null;
+      try { parsed = JSON.parse(raw); } catch (err) { parseError = '本机项目记录读取失败，已回到起始页。'; }
+      if (parsed) {
+        loaded = normalizeRestored(parsed);
+        if (!loaded && !isDemoOnlyRecord(parsed)) parseError = '本机项目记录格式无法识别，已回到起始页。';
+      }
     }
   } catch (err) {
-    parseError = '本机项目记录读取失败，已载入示例项目。';
+    parseError = '本机项目记录读取失败，已回到起始页。';
   }
   if (loaded) {
     state = loaded;
@@ -2354,49 +2512,38 @@ async function initApp() {
     const kept = [];
     const missing = [];
     for (const v of state.versions) {
-      if (v.isDemo) {
-        const def = DEMO_DEFS.find((d) => d.id === v.id);
-        if (def) {
-          v.url = await sampleURL(def);
-          v.thumb = def.thumb;
-          kept.push(v);
-        }
+      try {
+        const blob = await idbGet(blobKey(v.id));
+        if (blob) { v.url = URL.createObjectURL(blob); kept.push(v); }
         else missing.push(v.fileName);
-      } else {
-        try {
-          const blob = await idbGet(blobKey(v.id));
-          if (blob) { v.url = URL.createObjectURL(blob); kept.push(v); }
-          else missing.push(v.fileName);
-        } catch (err) {
-          missing.push(v.fileName);
-          if (!parseError) importErrors.push(`读取本机视频存储失败：${err?.message || '浏览器拒绝访问'}`);
-        }
+      } catch (err) {
+        missing.push(v.fileName);
+        importErrors.push(`读取本机视频存储失败：${err?.message || '浏览器拒绝访问'}`);
       }
     }
-    if (state.versions.length > 0 && kept.length === 0 && missing.length) {
-      loaded = null;
-      if (!parseError) importErrors.push('已保存的视频未能从本机存储恢复，已载入示例项目。');
-    } else {
-      state.versions = kept;
-      state.cuts = state.cuts.filter((c) => kept.some((v) => v.id === c.sourceId));
-      normalizeSlotsFor(state);
-      ensureActiveInvariant();
-      state.demoActive = kept.length > 0 && kept.every((v) => v.isDemo);
-      if (missing.length) importErrors.push(`有 ${missing.length} 个已导入视频未能从本机存储恢复：${missing.join('、')}。`);
-    }
+    state.versions = kept;
+    state.cuts = state.cuts.filter((c) => kept.some((v) => v.id === c.sourceId));
+    normalizeSlotsFor(state);
+    ensureActiveInvariant();
+    state.demoActive = false;
+    if (missing.length) importErrors.push(`有 ${missing.length} 个已导入视频未能从本机存储恢复：${missing.join('、')}。`);
+    realSaveState = 'saved';
+    realSaveText = '已保存在本机';
   }
   if (!loaded) {
     state = makeDefaultState();
     if (parseError) importErrors.push(parseError);
-    await hydrateFreshDemos();
     currentTab = 'review';
     soundOn = false;
     speed = 1;
+    realSaveState = 'idle';
+    realSaveText = '尚未保存';
   }
   state.schema = 2;
-  setSaveStatus('saving', '正在保存…');
+  realState = state;
+  demoMode = false;
+  view = 'home';
   renderAll();
-  persistNow();
   refreshWarn();
 }
 
@@ -2421,9 +2568,21 @@ function bindEvents() {
     event.target.value = '';
     if (picked.length) void handleFiles(picked);
   });
+  el.homeImport.addEventListener('click', () => el.files.click());
+  el.homeDrop.addEventListener('click', (event) => {
+    if (event.target.closest('button')) return;
+    el.files.click();
+  });
+  el.tryDemo.addEventListener('click', () => { void enterDemo('compare'); });
+  el.exitDemo.addEventListener('click', exitDemoToHome);
+  el.homeBtn.addEventListener('click', goHome);
+  el.continueProject.addEventListener('click', continueCurrentProject);
+  el.homeHow.addEventListener('click', openHelp);
+  for (const btn of [el.featureCompare, el.featureLoop, el.featureRubric, el.featureShortlist]) {
+    btn.addEventListener('click', () => { void enterDemo(btn.dataset.feature || 'compare'); });
+  }
   el.help.addEventListener('click', openHelp);
   el.how.addEventListener('click', openHelp);
-  el.reset.addEventListener('click', () => { void resetProject(); });
   el.exportBtn.addEventListener('click', openExportModal);
 
   el.playBtn.addEventListener('click', togglePlayback);
@@ -2572,6 +2731,7 @@ function bindEvents() {
 
   window.addEventListener('keydown', (event) => {
     if (el.modal.open) return;
+    if (view !== 'studio') return;
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const target = event.target;
     const tag = target?.tagName || '';
@@ -2595,7 +2755,8 @@ function bindEvents() {
     if (!hasFiles(event)) return;
     event.preventDefault();
     dragDepth += 1;
-    el.dropOverlay.hidden = false;
+    if (view === 'home') el.homeDrop.classList.add('is-dragging');
+    else el.dropOverlay.hidden = false;
   });
   window.addEventListener('dragover', (event) => {
     if (!hasFiles(event)) return;
@@ -2606,17 +2767,25 @@ function bindEvents() {
     if (!hasFiles(event)) return;
     event.preventDefault();
     dragDepth = Math.max(0, dragDepth - 1);
-    if (dragDepth === 0) el.dropOverlay.hidden = true;
+    if (dragDepth === 0) {
+      el.dropOverlay.hidden = true;
+      el.homeDrop.classList.remove('is-dragging');
+    }
   });
   window.addEventListener('drop', (event) => {
     if (!hasFiles(event)) return;
     event.preventDefault();
     dragDepth = 0;
     el.dropOverlay.hidden = true;
+    el.homeDrop.classList.remove('is-dragging');
     const dropped = Array.from(event.dataTransfer?.files || []);
     if (dropped.length) void handleFiles(dropped);
   });
-  window.addEventListener('dragend', () => { dragDepth = 0; el.dropOverlay.hidden = true; });
+  window.addEventListener('dragend', () => {
+    dragDepth = 0;
+    el.dropOverlay.hidden = true;
+    el.homeDrop.classList.remove('is-dragging');
+  });
   window.addEventListener('pagehide', () => { if (saveTimer) persistNow(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) persistNow(); });
 }

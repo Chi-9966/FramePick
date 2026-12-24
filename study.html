@@ -1,30 +1,28 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>环绕开场，推进收尾 · FramePick 选片案例</title><meta name="description" content="商品视频怎么选？看一条 7 秒短片和它背后的两个运镜选择。">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>FramePick 使用指南 · 视频对比与选片</title>
+<meta name="description" content="了解如何在 FramePick 中对比视频、循环查看局部、设置评分标准、预览和导出选片单。">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f8f7f4;color:#201c2d;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}header,main,footer{width:min(1080px,91%);margin:auto}
-header,footer,.brand,.cta,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:80px}a{color:#5435be;text-decoration:none;font-weight:650}.brand{font:bold 23px Arial;letter-spacing:-.8px;gap:9px;color:#231d35}.logo{background:#6944d9;color:white;font:bold 20px/34px Arial;width:34px;text-align:center;border-radius:9px}
-.button{background:#6041d7;color:white;display:inline-block;border-radius:10px;padding:9px 16px;font-size:15px}.button:hover{background:#4322ad}
-.hero,.how{display:grid;grid-template-columns:1fr 1.28fr;gap:4.5%;align-items:center;padding:46px 0 56px}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.35;letter-spacing:-.035em}h1{font-size:clamp(40px,4.6vw,60px);margin:14px 0 20px}h2{font-size:clamp(26px,3vw,36px);margin:10px 0 22px}h3{font-size:22px;margin:18px 0 8px}p{color:#524d60}p+p{margin-top:14px}small,.step{font-size:14px;font-weight:bold;color:#5c39c3}.hero p{font-size:18px}video{display:block;width:100%;background:#191625;border-radius:14px}figure video{aspect-ratio:8/5}figcaption{color:#676177;font-size:13px;margin-top:10px}
-nav{justify-content:flex-start;margin-top:26px;gap:26px}.sequence{display:grid;grid-template-columns:3fr 4fr;gap:5px;margin-top:11px}.sequence span{font-size:14px;background:#ffc268;border-radius:6px;padding:7px 12px;font-weight:700}.sequence span+span{background:#d4c8ff}
-hr{border:0;border-top:1px solid #dcd7e4;margin:0}.takes{display:grid;grid-template-columns:1fr 1fr;gap:28px}.compare{padding:44px 0}.compare small{display:block;margin-bottom:8px}.how{grid-template-columns:1fr 1.45fr}.how video{aspect-ratio:4/3}.hint{font-size:14px;color:#6d6579;margin:25px 0 0}.cta{background:#eee8ff;border-radius:14px;padding:23px 28px;margin-bottom:40px}.cta h3{margin:0 0 4px}.cta .button{flex:none}footer{border-top:1px solid #dcd7e4;padding:17px 0 30px;font-size:13px;color:#6b6478}
-@media(max-width:760px){header{height:62px}.hero,.how,.takes{grid-template-columns:1fr;gap:25px}.hero,.how,.compare{padding:28px 0 36px}.hero p{font-size:16px}.hero h1{line-height:1.2;margin:12px 0}nav{margin-top:18px}.cta{display:block;padding:20px}.cta .button{margin-top:14px}.brand{font-size:20px}.sequence span{padding:7px 8px;font-size:13px}footer{flex-wrap:wrap}h3{margin-top:12px}}
+*{box-sizing:border-box}body{margin:0;color:#201e30;background:#f8f8fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.72}
+header{background:white;border-bottom:1px solid #e3e2eb}main,.top,footer{width:min(1100px,91vw);margin:auto}.top,footer,.name,.return{display:flex;align-items:center;justify-content:space-between}.top{height:70px}a{text-decoration:none;color:#5234be;font-weight:600}.name{font:bold 22px Arial;color:#221f31;letter-spacing:-.7px;gap:10px}.name b{font:bold 20px/32px Arial;display:inline-block;text-align:center;background:#6041d5;border-radius:9px;color:white;width:32px}.go{background:#5d41ce;color:white;padding:9px 17px;border-radius:9px;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,45px);line-height:1.25;letter-spacing:-1px}h2{font-size:24px;margin-bottom:16px}h3{font-size:17px;margin:0 0 3px}p{font-size:15px;color:#59566c}
+.title{padding:35px 0 24px}.title p{font-size:17px;margin:10px 0 0}.product{display:grid;align-items:start;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:38px}
+video{display:block;width:100%;border-radius:14px;border:1px solid #dbdae6;background:#211f32;aspect-ratio:4/3;object-fit:contain}figure{margin:0}
+figcaption{margin-top:10px;color:#64617b;font-size:14px}.steps{margin:0;list-style:none;padding:0;counter-reset:step}.steps li{counter-increment:step;border-bottom:1px solid #e0dfe8;padding:18px 0 18px 43px;position:relative}.steps li:first-child{padding-top:0}.steps li::before{content:counter(step);display:block;position:absolute;left:0;border-radius:8px;color:#5836cd;background:#ece9fc;font:600 14px/29px Arial;width:29px;text-align:center}.steps li:last-child{border:0;padding-bottom:0}
+.more{margin:35px 0 30px;border-top:1px solid #dfdde9;padding-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:6%}.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;color:#464456;font-size:15px;border-bottom:1px solid #e5e3ed}kbd{font:13px monospace;color:#514771;background:white;border:1px solid #dfddea;border-radius:5px;padding:4px 8px}details{border-bottom:1px solid #e5e3ed;padding:10px 0}summary{cursor:pointer;font-size:15px;font-weight:600}details p{margin-top:10px}footer{margin:25px auto 40px;font-size:14px;color:#686478}
+@media(max-width:840px){.product,.more{grid-template-columns:1fr;gap:26px}.title{padding:24px 0 20px}.title p{font-size:15px}.top{height:62px}.go{font-size:13px;padding:7px 12px}h2{font-size:21px}.more{margin-top:24px;padding-top:20px}.name{font-size:19px}.name b{font-size:17px;line-height:29px;width:29px}}
 </style></head><body>
-<header><a class="brand" href="./"><span class="logo">F</span>FramePick</a><a class="button" href="./">打开选片台 →</a></header>
-<main><section class="hero"><div><small>选片案例　/　气泡橙汁首屏视频</small>
-<h1>环绕开场，<br>推进收尾。</h1><p>如果只能选一张商品主图，我会选正面。视频多了一个选择：先用环绕镜头吸引注意力，再把正面留给观众看清品牌。</p>
-<nav><a href="#compare">对照两条原片 ↓</a><a href="#demo">看操作演示</a></nav></div>
-<figure><video src="assets/cut.mp4" muted controls playsinline preload="metadata" poster="assets/orbit.jpg" aria-label="七秒组合样片"></video>
-<div class="sequence"><span>环绕 · 3 秒</span><span>推进 · 4 秒</span></div>
-<figcaption>7 秒组合样片 · 原始素材为同一场景的两段三维动画，非模型生成结果。</figcaption></figure></section>
-<hr><section class="compare" id="compare"><small>01　/　切点怎么选</small><h2>我看的是罐身上第一个字母 S</h2>
-<div class="takes"><figure><video src="assets/orbit.mp4" muted controls playsinline preload="metadata" poster="assets/orbit.jpg" aria-label="向右环绕原片"></video>
-<h3>开场 · 环绕的 0–3 秒</h3><p>橙子和罐身的相对位置在变，画面有了动感。到第 3 秒，字母 S 开始绕向罐身侧面。再往下转，品牌就难认了。</p></figure>
-<figure><video src="assets/push.mp4" muted controls playsinline preload="metadata" poster="assets/push.jpg" aria-label="正面推进原片"></video>
-<h3>收尾 · 推进的 1–5 秒</h3><p>切回正面，从已经开始推进的位置接上。到最后一帧，SOLA 四个字母仍然完整，包装上的细节也清楚了。</p></figure></div>
-<p class="hint">两条原片均为 960 × 600、5 秒。末帧字标的可见宽度约为环绕 139 像素、推进 212 像素。这个数字只用来核对画面变化，不等于品牌识别率。</p></section>
-<hr><section class="how" id="demo"><div><small>02　/　工具怎么改</small><h2>只标一条首选，<br>会漏掉好镜头</h2><p>初版只允许标一条首选。给环绕镜头打星后，谁能看出我还想留推进的最后 4 秒？</p><p>现在可以圈出一秒循环看，按用途调整评分标准，再把两个版本里选中的片段排在一起。按顺序预览后，导出的表格会列出源文件、起止时间和理由。</p></div>
-<figure><video src="assets/walkthrough.mp4" controls playsinline muted preload="none" poster="assets/workspace.jpg" aria-label="中文工作台实机操作演示"></video><figcaption>34 秒操作演示 · 选区循环、自定义评分、片段留用和导出</figcaption></figure></section>
-<section class="cta"><div><h3>换你来选</h3><p>把时间轴停在第 3 秒，看看你会在哪里切走。</p></div><a class="button" href="./">进入中文工作台 →</a></section></main>
-<footer><span>FramePick　·　商品视频选片工具</span><a href="#demo">查看操作演示 ↑</a></footer>
-<script>for(const player of document.querySelectorAll("video"))player.addEventListener("play",()=>{for(const other of document.querySelectorAll("video"))if(other!==player)other.pause()})</script></body></html>
+<header><div class="top"><a href="./" class="name"><b>F</b>FramePick</a><a class="go" href="./">打开工作台 →</a></div></header>
+<main><div class="title"><h1>从对比视频到导出选片单</h1><p>先找出版本之间的差别，再决定每一段用哪条素材、从哪里开始、在哪里结束。</p></div>
+<section class="product"><figure id="demo"><video aria-label="FramePick 中文操作演示" controls preload="metadata" playsinline poster="assets/workspace.jpg" src="assets/walkthrough.mp4?v=3"></video><figcaption>操作演示 · 点击播放。没有素材时，可以在工作台里选择「试用示例」。</figcaption></figure>
+<ol class="steps">
+<li><h3>导入多版视频，同步对比</h3><p>拖入一批文件，在版本库里选两条放到 A、B 两侧。拖动时间轴，两边一起定位，横屏和竖屏都能看到完整画面。</p></li>
+<li><h3>圈出几秒，慢放或循环</h3><p>播放到想看的位置时按 I 设起点，按 O 设终点。打开循环后播放，反复看这一小段。</p></li>
+<li><h3>按自己的标准打分</h3><p>在「评审」里改维度和权重，逐条评分、写下理由。没打分的项目不计入均分。需要复盘生成效果时，在「参数」里记录模型和提示词。</p></li>
+<li><h3>留用片段，排好顺序再导出</h3><p>选中要保留的视频和时间范围，点「留用片段」。在「选片单」里调整顺序、连续预览，确认后导出带时间点和备注的表格。</p></li>
+</ol></section>
+<div class="more"><section><h2>常用快捷键</h2><div class="row">播放或暂停 <kbd>空格</kbd></div><div class="row">标记起点和终点 <span><kbd>I</kbd>　<kbd>O</kbd></span></div><div class="row">开关循环 <kbd>L</kbd></div><div class="row">前后微调 0.04 秒 <span><kbd>←</kbd>　<kbd>→</kbd></span></div></section>
+<section><h2>使用前想知道的事</h2><details><summary>视频会被上传吗？</summary><p>视频由浏览器在本机处理。使用同一浏览器和地址可继续真实项目。清除站点数据或关闭无痕窗口可能移除记录，请保存原片并及时导出。</p></details>
+<details><summary>为什么有的视频无法打开？</summary><p>浏览器需要支持视频的编码格式。建议使用 H.264 编码的 MP4 文件和近期版本的 Chrome 或 Edge。</p></details>
+<details><summary>能直接导出剪好的视频吗？</summary><p>这里可以按顺序预览片段、导出选片单与评审记录。剪辑软件负责最终拼接和渲染。导出的表格和 JSON 不含原视频。</p></details>
+<details><summary>不同长度的视频如何对比？</summary><p>两条视频从同一时间点开始，短片到末尾时画面停住，长片继续播放。</p></details></section></div></main>
+<footer><span>FramePick 使用指南</span><a href="./">开始选片 →</a></footer></body></html>

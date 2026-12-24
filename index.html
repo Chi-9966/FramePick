@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>FramePick · 视频选片工作台</title>
-<meta name="description" content="把多版商品短视频放在同一条时间轴上，循环对比、按自定标准评分，再导出带时间点的选片单。">
-<link rel="stylesheet" href="style.css?v=2">
+<title>FramePick · 视频对比与选片工具</title>
+<meta name="description" content="把多个版本的视频放到同一条时间轴上，同步对比、循环看细节、按自己的标准打分，再导出带时间点的选片单。">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
-<body>
+<body data-view="home">
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="ico-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3Q5 1 7 2L21 11Q22 12 21 13L7 22Q5 23 5 21Z"/></symbol>
 <symbol id="ico-pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5V19M17 5V19"/></symbol>
@@ -31,20 +31,123 @@
 <header class="app-header">
   <div class="wrap bar">
     <strong class="logo"><i>F</i><span>FramePick</span></strong>
-    <span class="sep"></span>
-    <input id="project" aria-label="项目名称" maxlength="44" autocomplete="off" spellcheck="false">
+    <span class="home-only header-tag">多版本视频评审</span>
+    <button id="homeBtn" type="button" class="ghost studio-only home-btn" title="返回首页，当前项目会保留"><span aria-hidden="true">←</span> 首页</button>
+    <span class="sep studio-only"></span>
+    <input id="project" aria-label="项目名称" maxlength="44" autocomplete="off" spellcheck="false" placeholder="未命名项目">
+    <span id="saved" role="status" aria-live="polite">尚未保存</span>
+    <span id="demoFlag" class="demo-pill" hidden>示例模式</span>
+    <button id="exitDemo" type="button" class="ghost demo-exit" hidden>退出示例</button>
     <span class="grow"></span>
-    <span id="saved" role="status" aria-live="polite">正在载入…</span>
-    <a class="study" href="study.html" target="_blank" rel="noopener">选片案例 ↗</a>
-    <button id="help" type="button" class="icon-btn" title="操作指南和快捷键" aria-label="操作指南和快捷键">?</button>
-    <button id="reset" type="button" class="ghost header-reset" title="清空当前项目并恢复样片">恢复示例</button>
-    <button id="export" type="button" class="edge"><svg><use href="#ico-down"/></svg><span>导出</span></button>
+    <span class="local-pill home-only">仅在本机处理</span>
+    <a class="study" href="study.html">使用指南</a>
+    <button id="help" type="button" class="icon-btn studio-only" title="使用说明与快捷键" aria-label="使用说明与快捷键">?</button>
+    <button id="export" type="button" class="edge studio-only"><svg><use href="#ico-down"/></svg><span>导出</span></button>
   </div>
 </header>
 
-<main class="wrap">
-  <div id="warn" role="alert" hidden><span id="warnText"></span><button id="warnClose" type="button">关闭</button></div>
+<div id="warn" class="wrap warn-wrap" role="alert" hidden><span id="warnText"></span><button id="warnClose" type="button">关闭</button></div>
 
+<main id="homeView" class="home-view">
+  <div class="home-wrap">
+    <section class="home-hero" aria-labelledby="homeTitle">
+      <div class="home-intro">
+        <p class="home-kicker"><span></span>FramePick 工作台</p>
+        <h1 id="homeTitle">视频对比与选片</h1>
+        <p class="home-lead">对比多个版本，挑出各自最好的片段。选片单会记下用哪条视频、从哪一秒开始、在哪里结束。</p>
+        <ul class="home-points" aria-label="工作流程">
+          <li><b>01</b><span>批量导入，任选两版同步播放</span></li>
+          <li><b>02</b><span>圈出关键几秒，循环回看并评分</span></li>
+          <li><b>03</b><span>按顺序预览，导出带备注的选片单</span></li>
+        </ul>
+        <div class="resume-card" id="resumeCard" hidden>
+          <div class="resume-mark"><svg><use href="#ico-film"/></svg></div>
+          <div class="resume-info">
+            <span class="resume-label">上次的项目保存在此浏览器</span>
+            <strong id="resumeTitle">未命名项目</strong>
+            <small id="resumeMeta"></small>
+          </div>
+          <button id="continueProject" type="button" class="primary resume-btn">继续当前项目 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+
+      <div class="home-import">
+        <section class="home-drop" id="homeDrop" aria-label="导入本地视频">
+          <div class="drop-icon"><svg><use href="#ico-up"/></svg></div>
+          <strong class="drop-title">把视频拖到这里</strong>
+          <span class="drop-sub">支持多选，也可以继续追加素材</span>
+          <div class="drop-actions">
+            <button id="homeImport" type="button" class="primary drop-primary"><svg><use href="#ico-up"/></svg><span>导入视频</span></button>
+            <button id="tryDemo" type="button" class="ghost drop-secondary">试用示例</button>
+          </div>
+          <p class="drop-note"><span class="dot-ok"></span>支持 MP4、WebM 等浏览器可播放的格式，素材不上传</p>
+        </section>
+        <p class="demo-note" id="homeDemoNote">示例为两条 8 秒静音样片，单独体验，不会改动你已保存的项目。</p>
+      </div>
+    </section>
+
+    <section class="home-features" aria-labelledby="featuresTitle">
+      <div class="features-head">
+        <h2 id="featuresTitle">功能速览</h2>
+        <p>点击下方任一功能即可试用</p>
+      </div>
+      <div class="feature-grid">
+        <button type="button" class="feature-card" id="featureCompare" data-feature="compare">
+          <span class="fv fv-compare" aria-hidden="true">
+            <span class="fv-pair">
+              <span class="fv-shot shot-a"><b>A</b><i></i></span>
+              <span class="fv-shot shot-b"><b>B</b><i></i></span>
+            </span>
+            <span class="fv-track"><i class="fv-range"></i><i class="fv-head"></i></span>
+          </span>
+          <span class="feature-title">同步对比</span>
+          <span class="feature-desc">两版共用一条时间轴，拖动、慢放和微调位置都同步。</span>
+          <span class="feature-go">打开对比示例 <i aria-hidden="true">→</i></span>
+        </button>
+
+        <button type="button" class="feature-card" id="featureLoop" data-feature="loop">
+          <span class="fv fv-loop" aria-hidden="true">
+            <span class="fv-loop-chips"><span>入点 0.0s</span><span class="is-on">↻ 循环选区</span><span>出点 3.0s</span></span>
+            <span class="fv-track"><i class="fv-range"></i><i class="fv-head"></i></span>
+          </span>
+          <span class="feature-title">片段循环</span>
+          <span class="feature-desc">设定起点和终点，反复看同一段动作，不必手动拖回。</span>
+          <span class="feature-go">打开循环示例 <i aria-hidden="true">→</i></span>
+        </button>
+
+        <button type="button" class="feature-card" id="featureRubric" data-feature="rubric">
+          <span class="fv fv-rubric" aria-hidden="true">
+            <span class="fv-row"><b>画面质感</b><i class="fv-weight"><em style="width:40%"></em></i><small>40%</small></span>
+            <span class="fv-row"><b>动作流畅度</b><i class="fv-weight"><em style="width:35%"></em></i><small>35%</small></span>
+            <span class="fv-row"><b>创意叙事</b><i class="fv-weight"><em style="width:25%"></em></i><small>25%</small></span>
+          </span>
+          <span class="feature-title">自定义加权评分</span>
+          <span class="feature-desc">增删维度、修改权重并保存，均分只按已评项计算。</span>
+          <span class="feature-go">打开评分示例 <i aria-hidden="true">→</i></span>
+        </button>
+
+        <button type="button" class="feature-card" id="featureShortlist" data-feature="shortlist">
+          <span class="fv fv-shortlist" aria-hidden="true">
+            <span class="fv-clip"><b>01</b><span><strong>开场</strong><small>0–3s</small></span></span>
+            <span class="fv-arrow">→</span>
+            <span class="fv-clip"><b>02</b><span><strong>主体</strong><small>3–7s</small></span></span>
+            <span class="fv-export">导出</span>
+          </span>
+          <span class="feature-title">选片单与导出</span>
+          <span class="feature-desc">从不同版本留下片段，调整顺序、连续预览，再导出选片单。</span>
+          <span class="feature-go">打开选片单示例 <i aria-hidden="true">→</i></span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="home-foot">
+      <span>推荐使用近期版本的 Chrome 或 Edge 浏览器。</span>
+      <button type="button" id="homeHow" class="link-btn">查看使用说明</button>
+    </footer>
+  </div>
+</main>
+
+<main id="studioView" class="wrap studio-view" hidden>
   <div class="title">
     <div class="title-copy">
       <h1>对比选片<span id="total"></span></h1>
@@ -75,14 +178,14 @@
             <div class="cap" id="capSolo"></div>
           </div>
         </div>
-        <div class="drop-overlay" id="dropOverlay" hidden><svg><use href="#ico-up"/></svg><strong>释放以导入视频</strong><span>首批真实素材将替换示例，之后导入会追加到版本库</span></div>
+        <div class="drop-overlay" id="dropOverlay" hidden><svg><use href="#ico-up"/></svg><strong>释放以导入视频</strong><span>视频会加入真实项目的版本库；示例模式下的更改不会混入项目</span></div>
 
         <div class="transport">
           <div class="player">
             <button id="play" type="button" class="round primary" aria-label="播放" title="播放 / 暂停（空格）"><svg><use href="#ico-play"/></svg></button>
             <button id="prev" type="button" class="icon-btn" title="后退 0.04 秒（←）" aria-label="后退 0.04 秒"><svg><use href="#ico-prev"/></svg></button>
             <button id="next" type="button" class="icon-btn" title="前进 0.04 秒（→）" aria-label="前进 0.04 秒"><svg><use href="#ico-next"/></svg></button>
-            <span class="clock num" id="clock">00:00.00 / 00:05.00</span>
+            <span class="clock num" id="clock">00:00.00 / 00:00.00</span>
             <span class="grow"></span>
             <button id="sound" type="button" class="quiet toggle-btn" aria-pressed="false" title="只监听当前评审视频的声音；其他视频保持静音">静音</button>
             <select id="speed" class="speed-select" aria-label="播放速度" title="播放速度">
@@ -104,8 +207,8 @@
             <input type="range" id="seek" min="0" max="5" step="0.001" value="0" aria-label="同步时间轴">
             <div class="track-meta">
               <span id="tickStart">0.00s</span>
-              <span class="track-selection" id="trimNote">选区 0.00–5.00 秒</span>
-              <span id="tickEnd">5.00s</span>
+              <span class="track-selection" id="trimNote">选区 0.00–0.00 秒</span>
+              <span id="tickEnd">0.00s</span>
             </div>
           </div>
 
@@ -152,7 +255,7 @@
     </div>
 
     <aside class="side" aria-label="评审工作区">
-      <div class="panel-shell">
+      <div class="panel-shell" id="panelShell">
         <nav class="tabs" role="tablist" aria-label="工作面板">
           <button type="button" role="tab" data-tab="review" id="tabReview" aria-selected="true" aria-controls="panel">评审</button>
           <button type="button" role="tab" data-tab="cuts" id="tabCuts" aria-selected="false" aria-controls="panel">选片单 <b id="cutCount">0</b></button>
@@ -164,7 +267,7 @@
   </div>
 
   <footer>
-    <span id="hint">视频在本机处理，素材不上传。Space 播放/暂停 · I / O 标入出 · L 循环 · ← / → 微调 0.04 秒</span>
+    <span id="hint">视频在本机处理，素材不上传。Space 播放/暂停 · I / O 标入出点 · L 循环 · ← / → 微调 0.04 秒</span>
     <button id="how" type="button" class="link-btn">使用说明与快捷键</button>
   </footer>
 </main>
@@ -179,6 +282,6 @@
 </dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
