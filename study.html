@@ -1,52 +1,30 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FramePick — SOLA / Shot study</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>环绕开场，推进收尾 · FramePick 选片案例</title><meta name="description" content="商品视频怎么选？看一条 7 秒短片和它背后的两个运镜选择。">
 <style>
-*{box-sizing:border-box}body{background:#f8f8fb;margin:0;color:#1b1b25;font:15px/1.65 Inter,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-:root{--p:#603bd6;--line:#dedee8;--dim:#5a5b69}main,nav{max-width:1110px;margin:auto;padding:0 30px}nav,.row,.brand,.actions,.meta{display:flex;align-items:center}nav,.row{justify-content:space-between}header{background:white;border-bottom:1px solid var(--line)}nav{height:68px}a{color:var(--p);text-decoration:none}a:hover{text-decoration:underline}
-.brand{gap:10px;font-weight:800;font-size:20px;color:#161623;letter-spacing:-.6px}.mark{width:26px;height:26px;border-radius:7px;background:var(--p);position:relative;transform:rotate(-8deg)}
-.mark:before{content:"";position:absolute;top:6px;left:7px;box-sizing:border-box;width:12px;height:14px;border-left:4px solid #fff;border-top:4px solid #fff;border-radius:1px;transform:skewX(-8deg)}
-.mark:after{content:"";position:absolute;top:12px;left:11px;width:6px;height:3px;background:#ffe382}
-button,.btn{background:white;border:1px solid var(--line);border-radius:10px;cursor:pointer;padding:9px 15px;font:600 14px/1.45 inherit;font-family:inherit;color:#21202a;font-size:14px;font-weight:600}button:hover{border-color:var(--p)}.btn{background:var(--p);color:white;border:0;padding:8px 16px}.btn:hover{background:#4e30ba;text-decoration:none}.actions{gap:12px}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4.6vw,48px);letter-spacing:-.04em;line-height:1.24;margin:10px 0 14px;max-width:950px}p{color:var(--dim)}.intro{padding:43px 0 24px}.intro p{max-width:840px;font-size:16px}
-.kicker{color:var(--p);letter-spacing:1.8px;font-size:12px;font-weight:750}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.clip{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden}.clip video{width:100%;display:block;aspect-ratio:8/5;object-fit:cover;background:#f79845}
-.cap{padding:14px 19px 18px}.meta{justify-content:space-between;gap:8px}h3{font-size:17px;letter-spacing:-.25px}.cap p{font-size:14px;margin-top:6px}.badge{background:#efeafb;color:#5835c2;padding:3px 11px;font-size:12px;font-weight:650;border-radius:8px}.muted{background:#f1f1f5;color:var(--dim)}
-.transport{display:flex;gap:16px;align-items:center;padding:15px 0}.transport button{min-width:108px}.transport input{accent-color:var(--p);flex:1;min-width:35px}.time, .number{font-variant-numeric:tabular-nums}small{display:block;color:var(--dim);font-size:13px}.body{padding-top:34px;margin-top:34px;border-top:1px solid var(--line);display:grid;grid-template-columns:42% 1fr;column-gap:50px}h2{font-size:24px;letter-spacing:-.5px;line-height:1.4;margin:9px 0 12px}
-.chart{padding:22px;background:white;border:1px solid var(--line);border-radius:14px}.bars{padding:5px 0 13px;display:grid;grid-template-columns:72px 1fr 74px;gap:12px 9px;align-items:center}.track{height:10px;background:#f3f1f8;border-radius:6px}.fill{height:100%;background:#6a48dd;border-radius:6px}.bar2{background:#f18937}.bar0{background:#beb9d4}.number{text-align:right;font-weight:700}.note{margin-top:16px}.question{border-bottom:1px solid var(--line);padding:12px 0}.question:first-child{padding-top:0}.question:last-child{border:0}.question h3{font-size:16px}.question p{font-size:14px;margin-top:3px}
-footer{margin:42px 0 24px;padding-top:20px;border-top:1px solid var(--line)}.link{color:var(--p);font-weight:650}strong{color:#22212a}b{color:var(--p)}.en{display:none}body.english .en{display:inline}body.english .zh{display:none}
-@media(max-width:760px){nav,main{padding:0 17px}nav{height:60px}.actions{gap:5px}.btn,button{font-size:13px;padding:7px 10px}.brand{font-size:17px;gap:7px}.mark{width:24px;height:24px}.intro{padding-top:29px}.intro p{font-size:14px}.grid{gap:9px}.cap{padding:10px}.meta{display:block}.cap p{font-size:12px}h3{font-size:14px}.badge{display:inline-block;padding:2px 5px;margin-top:4px}.body{grid-template-columns:1fr;row-gap:21px;margin-top:20px;padding-top:23px}.bars{grid-template-columns:57px 1fr 61px}.transport{gap:8px}.transport button{min-width:80px}.transport .time{font-size:12px}.chart{padding:15px}h2{font-size:21px}}
-</style></head>
-<body><header><nav><a class="brand" href="index.html"><span class="mark"></span>FramePick</a><div class="actions"><button id="lang">English</button><a class="btn" href="index.html"><span class="zh">打开选片台</span><span class="en">Open studio</span> ↗</a></div></nav></header>
-<main><div class="intro"><div class="kicker">SOLA &nbsp; / &nbsp; SHOT STUDY &nbsp; 01</div>
-<h1><span class="zh">同一款饮料，哪条更适合放在商品页首屏？</span><span class="en">Which shot earns the product page?</span></h1>
-<p><span class="zh">首屏要让顾客认出品牌。我选 A：镜头推近时，四个字母始终完整。B 更能展示罐身弧度，但结尾的 S 已经转向侧面，适合接在第二个镜头。</span><span class="en">The first shot has one job: make the brand recognizable. Pick A for the hero. Keep B for the follow-up: the orbit reveals the shape but loses part of the S.</span></p></div>
-<section class="grid">
-<article class="clip"><video src="assets/push.mp4" poster="assets/push.jpg" muted playsinline preload="auto" aria-label="A, push in"></video><div class="cap"><div class="meta"><h3>A &nbsp; / &nbsp; Push in</h3><span class="badge"><span class="zh">首屏主镜头</span><span class="en">Hero pick</span></span></div><p><span class="zh">正面推进。品牌字标变大，画面中心基本不变。</span><span class="en">A closer label, with almost no horizontal drift.</span></p></div></article>
-<article class="clip"><video src="assets/orbit.mp4" poster="assets/orbit.jpg" muted playsinline preload="auto" aria-label="B, orbit right"></video><div class="cap"><div class="meta"><h3>B &nbsp; / &nbsp; Orbit right</h3><span class="badge muted"><span class="zh">补充镜头</span><span class="en">Cutaway</span></span></div><p><span class="zh">右侧环绕。罐顶和侧面更清楚，字标左缘被遮挡。</span><span class="en">More lid and side detail, less of the wordmark.</span></p></div></article>
-</section>
-<div class="transport"><button id="play">同步播放</button><input aria-label="Timeline" id="scrub" type="range" min="0" max="119" value="0" step="1"><span class="time" id="frame">01 / 120</span><button id="end">看末帧</button></div>
-<small><span class="zh">两条素材均为同一 3D 场景的原创本地动画，未调用生成模型。每条 5 秒，960 × 600，24 fps。</span><span class="en">Original local 3D renders of the same scene, not model outputs. 5 seconds each · 960 × 600 · 24 fps.</span></small>
-<section class="body"><div><div class="kicker">01 &nbsp; / &nbsp; MEASURE</div><h2><span class="zh">看得见的字标还剩多宽？</span><span class="en">How much of the label is visible?</span></h2><p><span class="zh">逐帧检查 240 帧。推进镜头中，深色字标的水平跨度从 168 增至 212 像素；环绕镜头的末帧只剩 139 像素。再回看末帧，确认字母是否完整。</span><span class="en">Across 240 frames, the dark lettering starts at 168 px in both takes and ends at 212 px versus 139 px. Inspect the last frames to check which letters are intact.</span></p></div>
-<div class="chart"><div class="bars"><span><span class="zh">起始帧</span><span class="en">Start</span></span><div class="track"><div class="fill bar0" style="width:73%"></div></div><div class="number">168 px</div>
-<span><span class="zh">A 末帧</span><span class="en">End A</span></span><div class="track"><div class="fill" style="width:92.17%"></div></div><div class="number">212 px</div>
-<span><span class="zh">B 末帧</span><span class="en">End B</span></span><div class="track"><div class="fill bar2" style="width:60.43%"></div></div><div class="number">139 px</div></div>
-<small><span class="zh">仅适用于这款包装。取字标所在区域，统计深色像素覆盖的水平范围。它不是文字识别率，也不能单独代表质量。</span><span class="en">Specific to this label. The span of dark pixels in a fixed crop is not OCR accuracy or a general quality score.</span> <a href="measure.py" download>measure.py ↓</a></small></div></section>
-<section class="body"><div><div class="kicker">02 &nbsp; / &nbsp; PRODUCT DECISIONS</div><h2><span class="zh">先选镜头，再决定要不要重做</span><span class="en">Pick a take before spending again</span></h2><p><span class="zh">把“看起来不错”拆成三个可讨论的问题。先检查商品有没有变样，再看运动是否自然、镜头是否符合指令。成本只在画面达标后参与选择。</span><span class="en">Separate product fidelity, natural motion and prompt match. Only use cost to break a tie when both shots meet the brief.</span></p></div>
-<div><div class="question"><h3><span class="zh">为什么要同步拖动？</span><span class="en">Why sync playback?</span></h3><p><span class="zh">在同一时间点检查边缘形变、跳动和文字遮挡。两条视频时长不一致时，短片保留末帧。</span><span class="en">Spot warping, jitter or occlusion at the same instant. Shorter takes hold their last frame.</span></p></div>
-<div class="question"><h3><span class="zh">试片为什么先看积分？</span><span class="en">Why estimate credits?</span></h3><p><span class="zh">以 Runway Gen-4.5 公布的每秒 12 积分为例，5 秒预计 60 积分，10 秒为 120 积分。预估值和实际消耗分开记录。</span><span class="en">At 12 credits per second, a five-second Gen-4.5 clip costs an estimated 60 credits; ten seconds costs 120. Keep estimates separate from actual usage.</span> <a target="_blank" rel="noopener" href="https://help.runwayml.com/hc/en-us/articles/15124877443219-How-do-credits-work">Runway ↗</a></p></div>
-<div class="question"><h3><span class="zh">怎样换成真实模型对比？</span><span class="en">How would a model test work?</span></h3><p><span class="zh">固定参考图、提示词、时长和画幅，仅改变模型。导入两条真实输出，记录设置、等待时间和消耗，再逐项评分。每次试验只能说明该组样本的表现。</span><span class="en">Hold the input image, prompt, duration and aspect ratio constant. Vary the model, import both outputs and log latency, cost and scores. One pair is not a model benchmark.</span></p></div></div></section>
-<footer class="row"><small>FramePick &nbsp; / &nbsp; SOLA</small><a class="link" href="index.html"><span class="zh">亲自对比这两个镜头</span><span class="en">Compare these takes</span> →</a></footer></main>
-<script>
-const [a,b]=document.querySelectorAll('video'),q=id=>document.getElementById(id),btn=q('play'),bar=q('scrub');
-let en=false,alive=false;
-function labels(){btn.textContent=alive?(en?'Pause':'暂停'):(en?'Play both':'同步播放');q('end').textContent=en?'Last frame':'看末帧';q('lang').textContent=en?'中文':'English'}
-function seek(to){stop();a.currentTime=b.currentTime=to/24+.004;update(to)}
-function update(i){q('frame').textContent=String(i+1).padStart(2,'0')+' / 120';bar.value=i}
-function stop(){alive=false;a.pause();b.pause();labels()}
-function step(){if(!alive)return;update(Math.min(119,Math.floor(a.currentTime*24)));if(a.ended){stop();return}if(Math.abs(a.currentTime-b.currentTime)>.09)b.currentTime=a.currentTime;requestAnimationFrame(step)}
-btn.onclick=async()=>{if(alive){stop();return}if(a.currentTime>4.94)seek(0);alive=true;labels();try{await Promise.all([a.play(),b.play()]);step()}catch(e){stop()}};
-bar.oninput=()=>seek(+bar.value);q('end').onclick=()=>seek(119);
-q('lang').onclick=()=>{en=!en;document.body.classList.toggle('english',en);document.documentElement.lang=en?'en':'zh-CN';labels()};
-</script></body></html>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f8f7f4;color:#201c2d;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}header,main,footer{width:min(1080px,91%);margin:auto}
+header,footer,.brand,.cta,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:80px}a{color:#5435be;text-decoration:none;font-weight:650}.brand{font:bold 23px Arial;letter-spacing:-.8px;gap:9px;color:#231d35}.logo{background:#6944d9;color:white;font:bold 20px/34px Arial;width:34px;text-align:center;border-radius:9px}
+.button{background:#6041d7;color:white;display:inline-block;border-radius:10px;padding:9px 16px;font-size:15px}.button:hover{background:#4322ad}
+.hero,.how{display:grid;grid-template-columns:1fr 1.28fr;gap:4.5%;align-items:center;padding:46px 0 56px}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.35;letter-spacing:-.035em}h1{font-size:clamp(40px,4.6vw,60px);margin:14px 0 20px}h2{font-size:clamp(26px,3vw,36px);margin:10px 0 22px}h3{font-size:22px;margin:18px 0 8px}p{color:#524d60}p+p{margin-top:14px}small,.step{font-size:14px;font-weight:bold;color:#5c39c3}.hero p{font-size:18px}video{display:block;width:100%;background:#191625;border-radius:14px}figure video{aspect-ratio:8/5}figcaption{color:#676177;font-size:13px;margin-top:10px}
+nav{justify-content:flex-start;margin-top:26px;gap:26px}.sequence{display:grid;grid-template-columns:3fr 4fr;gap:5px;margin-top:11px}.sequence span{font-size:14px;background:#ffc268;border-radius:6px;padding:7px 12px;font-weight:700}.sequence span+span{background:#d4c8ff}
+hr{border:0;border-top:1px solid #dcd7e4;margin:0}.takes{display:grid;grid-template-columns:1fr 1fr;gap:28px}.compare{padding:44px 0}.compare small{display:block;margin-bottom:8px}.how{grid-template-columns:1fr 1.45fr}.how video{aspect-ratio:4/3}.hint{font-size:14px;color:#6d6579;margin:25px 0 0}.cta{background:#eee8ff;border-radius:14px;padding:23px 28px;margin-bottom:40px}.cta h3{margin:0 0 4px}.cta .button{flex:none}footer{border-top:1px solid #dcd7e4;padding:17px 0 30px;font-size:13px;color:#6b6478}
+@media(max-width:760px){header{height:62px}.hero,.how,.takes{grid-template-columns:1fr;gap:25px}.hero,.how,.compare{padding:28px 0 36px}.hero p{font-size:16px}.hero h1{line-height:1.2;margin:12px 0}nav{margin-top:18px}.cta{display:block;padding:20px}.cta .button{margin-top:14px}.brand{font-size:20px}.sequence span{padding:7px 8px;font-size:13px}footer{flex-wrap:wrap}h3{margin-top:12px}}
+</style></head><body>
+<header><a class="brand" href="./"><span class="logo">F</span>FramePick</a><a class="button" href="./">打开选片台 →</a></header>
+<main><section class="hero"><div><small>选片案例　/　气泡橙汁首屏视频</small>
+<h1>环绕开场，<br>推进收尾。</h1><p>如果只能选一张商品主图，我会选正面。视频多了一个选择：先用环绕镜头吸引注意力，再把正面留给观众看清品牌。</p>
+<nav><a href="#compare">对照两条原片 ↓</a><a href="#demo">看操作演示</a></nav></div>
+<figure><video src="assets/cut.mp4" muted controls playsinline preload="metadata" poster="assets/orbit.jpg" aria-label="七秒组合样片"></video>
+<div class="sequence"><span>环绕 · 3 秒</span><span>推进 · 4 秒</span></div>
+<figcaption>7 秒组合样片 · 原始素材为同一场景的两段三维动画，非模型生成结果。</figcaption></figure></section>
+<hr><section class="compare" id="compare"><small>01　/　切点怎么选</small><h2>我看的是罐身上第一个字母 S</h2>
+<div class="takes"><figure><video src="assets/orbit.mp4" muted controls playsinline preload="metadata" poster="assets/orbit.jpg" aria-label="向右环绕原片"></video>
+<h3>开场 · 环绕的 0–3 秒</h3><p>橙子和罐身的相对位置在变，画面有了动感。到第 3 秒，字母 S 开始绕向罐身侧面。再往下转，品牌就难认了。</p></figure>
+<figure><video src="assets/push.mp4" muted controls playsinline preload="metadata" poster="assets/push.jpg" aria-label="正面推进原片"></video>
+<h3>收尾 · 推进的 1–5 秒</h3><p>切回正面，从已经开始推进的位置接上。到最后一帧，SOLA 四个字母仍然完整，包装上的细节也清楚了。</p></figure></div>
+<p class="hint">两条原片均为 960 × 600、5 秒。末帧字标的可见宽度约为环绕 139 像素、推进 212 像素。这个数字只用来核对画面变化，不等于品牌识别率。</p></section>
+<hr><section class="how" id="demo"><div><small>02　/　工具怎么改</small><h2>只标一条首选，<br>会漏掉好镜头</h2><p>初版只允许标一条首选。给环绕镜头打星后，谁能看出我还想留推进的最后 4 秒？</p><p>现在可以圈出一秒循环看，按用途调整评分标准，再把两个版本里选中的片段排在一起。按顺序预览后，导出的表格会列出源文件、起止时间和理由。</p></div>
+<figure><video src="assets/walkthrough.mp4" controls playsinline muted preload="none" poster="assets/workspace.jpg" aria-label="中文工作台实机操作演示"></video><figcaption>34 秒操作演示 · 选区循环、自定义评分、片段留用和导出</figcaption></figure></section>
+<section class="cta"><div><h3>换你来选</h3><p>把时间轴停在第 3 秒，看看你会在哪里切走。</p></div><a class="button" href="./">进入中文工作台 →</a></section></main>
+<footer><span>FramePick　·　商品视频选片工具</span><a href="#demo">查看操作演示 ↑</a></footer>
+<script>for(const player of document.querySelectorAll("video"))player.addEventListener("play",()=>{for(const other of document.querySelectorAll("video"))if(other!==player)other.pause()})</script></body></html>

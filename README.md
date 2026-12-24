@@ -1,29 +1,33 @@
-# FramePick
+# FramePick · 视频选片工作台
 
-**Two takes. One product shot.** A browser-based review workspace for creators choosing between AI-generated clips for an online storefront.
+给同一张商品图换了几个提示词，得到了多版视频。哪段运镜自然？哪一秒商标开始变形？FramePick 让你把候选视频放在同一条时间轴上，选出要留下的片段，按顺序交给剪辑师。
 
-[Open the studio](https://chi-9966.github.io/FramePick/) · [Read the shot study / 中文选片案例](https://chi-9966.github.io/FramePick/study.html)
+**[打开中文工作台](https://chi-9966.github.io/FramePick/)**　·　[看 34 秒操作演示](https://chi-9966.github.io/FramePick/study.html#demo)　·　[看选片案例](https://chi-9966.github.io/FramePick/study.html)
 
-![FramePick workspace with two synced SOLA product takes](assets/workspace.jpg)
+[![FramePick 中文工作台，正面推进与向右环绕同步对比](assets/workspace.jpg)](https://chi-9966.github.io/FramePick/)
 
-## Try it in 30 seconds
+## 先试一条 7 秒短片
 
-1. Press **Space**, then drag the timeline toward the end. Look at the **S** in SOLA. Which clip would you use for a storefront hero? Which would you keep for a cutaway?
-2. Score each take on product fidelity, motion quality and prompt match. Pick the better one and **Export review**. Unrated fields are not counted as zero.
-3. Choose **Reuse settings** to revise a shot. Or open **New take**, change 5s to 10s and check how the estimate changes. Save a recipe to apply it when you **Import clips**.
+1. 打开示例，圈出第 2 到 3 秒，点击「循环」。留意字母 S 什么时候转到罐身侧面。
+2. 在「评审」里把「商品还原度」改成「商标清晰度」，按自己的标准打分。评分维度可增删，权重可调整，未评项不按零分计。
+3. 打开「选片单」预览：先取环绕镜头的 0–3 秒，再接推进镜头的 1–5 秒。可以改顺序、改理由或自行留用别的片段。
+4. 点击「导出」，下载含文件名、用途、起止时间和备注的中文表格。评审与参数可以另存为 CSV，完整记录可导出 JSON。
 
-**What runs locally?** The shared player, still-image motion preview, shot settings, scoring and JSON export. Generation happens in your chosen external tool; FramePick does not generate AI video, send files to a server or charge credits. Custom rates are for planning. Imported video files live only in the current browser tab. Export your review before refreshing. JSON contains settings, filenames, notes and scores, not video data.
+## 换成自己的素材
 
-## A controlled comparison, not a leaderboard
+批量导入后，第一批本地视频会替换内置示例。之后可以继续追加，在版本库里为 A、B 指定任意两条视频。横屏、方形和竖屏保留完整画幅；时长不同时，短片停在末帧。参数页可以记录模型、提示词、运镜、耗时和积分。
 
-The two bundled silent SOLA clips are original 3D renders of the same scene: one push-in, one orbit. They help test the review workflow without pretending two models were run. See [the case study](study.html) for the decision and limitations. For a real model comparison, use identical inputs, prompt, duration and aspect ratio, import the outputs, record actual waiting time and credits, and score without looking at the price first. One pair of takes does not establish a general ranking.
+| 快捷键 | 操作 |
+| --- | --- |
+| 空格 | 播放或暂停 |
+| I / O | 将当前播放位置设为起点或终点 |
+| L | 开关选区循环 |
+| ← / → | 向前或向后微调 0.04 秒 |
 
-An optional, shot-specific visibility check is included. With Python, OpenCV and NumPy available, run `python measure.py` from the root. Both clips start at a visible dark-letter span of 168 px. Across 120 frames each, the final spans are 212 px (push) and 139 px (orbit). Inspect the frames visually: span does not measure legibility or model accuracy.
+视频在浏览器本机处理，不上传素材。使用同一浏览器和网址可继续上次评审。清除站点数据、关闭无痕窗口等操作可能清掉记录，请自行保留原片并及时导出。推荐使用当前版本的 Chrome 或 Edge 和 H.264 编码的 MP4。
 
-The editable example rate uses the [Runway Gen-4.5 credit guide](https://help.runwayml.com/hc/en-us/articles/15124877443219-How-do-credits-work): 12 credits/second at the time of review. It is not a universal price or a live quote.
+## 这个工具的边界
 
-## Run offline
+FramePick 用于对比、预览、评审和交接，不直接调用生成模型，也不把选片单渲染成新视频。两条示例是同一场景的自制三维动画，用来比较运镜；案例里的组合样片由外部工具拼接，不是模型横评结果。
 
-Download and unzip the repository, then open `index.html` in a current desktop browser. No installation, API keys or build steps required. MP4/H.264 is recommended. If local file access is restricted, run `python -m http.server 8000 --bind 127.0.0.1` in this directory and open http://127.0.0.1:8000/.
-
-Built with HTML, CSS and JavaScript using AI-assisted development. The optional measurement script is independent of the studio.
+页面使用原生 HTML、CSS 和 JavaScript。下载仓库后在根目录执行 `python -m http.server 8000 --bind 127.0.0.1`，打开 [本机工作台](http://127.0.0.1:8000/)。示例字标宽度的辅助测量脚本是 [measure.py](measure.py)，只适用于这组素材。
